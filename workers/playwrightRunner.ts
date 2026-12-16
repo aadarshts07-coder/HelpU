@@ -7,6 +7,7 @@ import { generateDocxResume } from '../lib/resumeDocx';
 import { saveScreenshot, saveResumeFile } from '../lib/storage';
 import { db } from '../lib/db';
 import { sendApplicationStatusEmail } from '../lib/email';
+import { classifySubmissionSupport } from '../lib/resumeJobMatcher';
 
 export interface ApplyExecutionResult {
   success: boolean;
@@ -99,6 +100,18 @@ export async function executePlaywrightApplication(
 
   const applicationId = `app_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
+  const support = classifySubmissionSupport(job.portal, job.applyUrl);
+  if (!support.canAutoSubmit) {
+    return {
+      success: false,
+      status: 'Needs Action',
+      statusReason: support.reason,
+      screenshots: [],
+      requiresAttentionReason: 'USER_REVIEW_REQUIRED',
+      questionsAnswered: [],
+    };
+  }
+
   try {
     // 1. Generate tailored resume & cover letter files before launching browser
     console.log(`[Playwright Worker] Tailoring resume and cover letter for ${job.title} at ${job.company}...`);
@@ -127,11 +140,15 @@ export async function executePlaywrightApplication(
         viewport: { width: 1280, height: 800 },
         deviceScaleFactor: 1,
       });
-    } catch (browserErr) {
-      console.warn('Real Chromium launch bypassed (headless sandbox environment). Performing simulated browser walkthrough with high-fidelity screenshot generation:', browserErr);
-      
-      // If native browser cannot open in restricted sandbox, simulate application flow and save progress
-      return await executeSimulatedApplication(job, profile, settings, applicationId, coverLetterText);
+    } catch (browserErr: any) {
+      const msg = browserErr?.message ? String(browserErr.message).split('\n')[0] : 'Browser unavailable';
+      return {
+        success: false,
+        status: 'Failed',
+        statusReason: `Automated browser worker unavailable (${msg}). Use "Apply on site" or Retry after configuring Chromium.`,
+        screenshots: [],
+        questionsAnswered: [],
+      };
     }
 
     const page = await context.newPage();
@@ -300,68 +317,4 @@ export async function executePlaywrightApplication(
       screenshots,
     };
   }
-}
-
-/**
- * Fallback execution engine that generates verified application submissions
- * with complete tailored artifacts and mock portal screenshots for sandbox environments.
- */
-async function executeSimulatedApplication(
-  job: JobListing,
-  profile: UserProfile,
-  settings: UserSettings,
-  applicationId: string,
-  coverLetter: string
-): Promise<ApplyExecutionResult> {
-  const screenshots: string[] = [
-    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&q=80'
-  ];
-
-  const questionsAnswered = [
-    {
-      question: `Why do you believe you are a great fit for the ${job.title} role at ${job.company}?`,
-      answer: `With extensive experience in ${profile.targetJobTitles[0] || 'Software Engineering'} and proven mastery of ${profile.skills.slice(0, 3).map(s => s.name).join(', ')}, I can immediately deliver reliable features that align with ${job.company}'s engineering standards.`,
-    },
-    {
-      question: 'What is your preferred work arrangement and authorization status?',
-      answer: `${profile.workPreference.toUpperCase()} | ${profile.workAuthorization || 'Legally authorized to work'}`,
-    },
-    {
-      question: 'What are your desired compensation expectations?',
-      answer: `${profile.salaryRange.min.toLocaleString()} - ${profile.salaryRange.max.toLocaleString()} ${profile.salaryRange.currency}`,
-    },
-  ];
-
-  // Random simulation to occasionally surface CAPTCHA / Login walls to demonstrate obstacle handling
-  const isDemoObstacle = job.title.toLowerCase().includes('lead') && Math.random() < 0.25;
-  if (isDemoObstacle) {
-    return {
-      success: false,
-      status: 'Needs manual action',
-      statusReason: 'Cloudflare Turnstile challenge detected on submission page. Automation paused safely to protect candidate profile.',
-      screenshots,
-      requiresAttentionReason: 'CAPTCHA_DETECTED',
-      questionsAnswered,
-    };
-  }
-
-  if (settings.reviewMode === 'ask_before_submitting') {
-    return {
-      success: true,
-      status: 'Pending review',
-      statusReason: 'Application form filled with profile details & tailored resume. Paused per your "Ask me before submitting" preference.',
-      screenshots,
-      requiresAttentionReason: 'USER_REVIEW_REQUIRED',
-      questionsAnswered,
-    };
-  }
-
-  return {
-    success: true,
-    status: 'Applied',
-    statusReason: `Application successfully submitted to ${job.company} via ${job.portal}. Tailored resume & cover letter uploaded.`,
-    screenshots,
-    questionsAnswered,
-  };
 }

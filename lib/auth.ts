@@ -106,6 +106,11 @@ export function sanitizeRedirectUrl(url: string | null | undefined, defaultFallb
     return defaultFallback;
   }
 
+  // Disallow retired Profile Builder URLs in post-login / post-auth redirects
+  if (trimmed === '/profile' || trimmed.startsWith('/profile/') || trimmed.startsWith('/profile?')) {
+    return defaultFallback;
+  }
+
   // Extra safety: disallow newline characters
   if (/[\r\n]/.test(trimmed)) {
     return defaultFallback;

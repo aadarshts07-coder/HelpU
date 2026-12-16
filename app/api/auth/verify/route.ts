@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { sha256Hash } from '@/lib/security';
 import { sendWelcomeEmail } from '@/lib/email';
-import { createSessionCookie } from '@/lib/auth';
+import { issueFullSessionCookies } from '@/lib/authServer';
 
 /**
  * GET /api/auth/verify?token=...
@@ -57,10 +57,9 @@ export async function GET(req: Request) {
     // 4. Send Welcome Email
     sendWelcomeEmail({ to: user.email, name: user.name }).catch(console.error);
 
-    // 5. Issue Authenticated Session Cookie and redirect to onboarding / profile
-    const cookieHeader = createSessionCookie(user.id, true, isHttps);
-    const response = NextResponse.redirect(`${appUrl}/verify-email?status=verified`);
-    response.headers.set('Set-Cookie', cookieHeader);
+    // 5. Issue Authenticated Session Cookie and redirect to dashboard
+    const response = NextResponse.redirect(`${appUrl}/dashboard`);
+    await issueFullSessionCookies({ user, req, headers: response.headers });
     return response;
   } catch (err: any) {
     console.error('Email verification link error:', err);
@@ -127,14 +126,13 @@ export async function POST(req: Request) {
     // 4. Send Welcome Email
     sendWelcomeEmail({ to: user.email, name: user.name }).catch(console.error);
 
-    // 5. Issue Session Cookie
-    const cookieHeader = createSessionCookie(user.id, true, isHttps);
+    // 5. Issue Signed JWT Session Cookies
     const response = NextResponse.json({
       success: true,
       message: 'Email verified successfully! Opening your dashboard...',
       redirect: '/dashboard',
     });
-    response.headers.set('Set-Cookie', cookieHeader);
+    await issueFullSessionCookies({ user, req, headers: response.headers });
     return response;
   } catch (err: any) {
     console.error('OTP verification error:', err);

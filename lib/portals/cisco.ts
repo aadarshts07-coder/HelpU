@@ -81,7 +81,7 @@ export const ciscoAdapter: PortalAdapter = {
         location,
         work_mode: workMode,
         type,
-        salary_or_stipend: j.salary || 'Competitive / Market Standard',
+        salary_or_stipend: j.salary || '',
         posted_at: j.postedDate ? new Date(j.postedDate).toISOString() : new Date().toISOString(),
         source: 'Cisco' as any,
         url: applyUrl,

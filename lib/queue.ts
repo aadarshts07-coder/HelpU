@@ -4,6 +4,7 @@ import { JobListing, UserProfile, UserSettings, ApplicationRecord } from './type
 import { executePlaywrightApplication } from '../workers/playwrightRunner';
 import { db } from './db';
 import { sendApplicationStatusEmail } from './email';
+import { getEffectiveCandidateProfile } from './activeCandidateProfile';
 
 let applicationQueue: Queue | null = null;
 let redisConnection: IORedis | null = null;
@@ -36,22 +37,55 @@ export interface ApplicationJobData {
  * Triggers an application for a specific job.
  * Enqueues into BullMQ or processes directly with real-time status updates.
  */
-export async function queueJobApplication(job: JobListing): Promise<ApplicationRecord> {
-  const profile = await db.getProfile();
-  const settings = await db.getSettings();
+export async function queueJobApplication(
+  job: JobListing,
+  userId: string,
+  options?: {
+    resumeVersionId?: string;
+    resumeVersionLabel?: string;
+    resumeUsedType?: 'original' | 'created';
+    originalFileId?: string;
+    originalFileName?: string;
+    allowRetry?: boolean;
+  }
+): Promise<ApplicationRecord> {
+  const profile = await getEffectiveCandidateProfile(userId);
+  const settings = await db.getSettings(userId);
+
+  if (settings.isPaused) {
+    throw new Error('Auto-Apply is currently paused. Click the Play button in the top bar or resume in Settings.');
+  }
+
+  // Prevent duplicates across active or already-applied records
+  const existingApps = await db.getApplications(userId);
+  const normKey = `${job.company.toLowerCase().trim()}__${job.title.toLowerCase().trim()}`;
+  const duplicateApp = existingApps.find(
+    (a) =>
+      (a.jobId === job.id ||
+        `${a.company.toLowerCase().trim()}__${a.jobTitle.toLowerCase().trim()}` === normKey) &&
+      (a.status === 'Applied' ||
+        a.status === 'Interview' ||
+        a.status === 'Offer' ||
+        a.status === 'Needs Action' ||
+        a.status === 'Needs manual action' ||
+        a.status === 'Pending review')
+  );
+  if (duplicateApp && !options?.allowRetry) {
+    throw new Error(`Duplicate prevented: "${job.title}" at ${job.company} is already in your Application Tracker (${duplicateApp.status}).`);
+  }
 
   // Check daily application limit
-  const metrics = await db.getMetrics();
+  const metrics = await db.getMetrics(userId);
   if (metrics.dailyApplicationsCount >= settings.dailyApplicationLimit) {
     throw new Error(`Daily application limit (${settings.dailyApplicationLimit}) reached. Increase limit in Settings to apply for more jobs today.`);
   }
 
   // Check company blacklist
-  const isBlacklisted = settings.blacklistedCompanies.some(c => 
+  const isBlacklisted = settings.blacklistedCompanies.some(c =>
     c.toLowerCase().trim() === job.company.toLowerCase().trim()
   );
   if (isBlacklisted) {
-    throw new Error(`Company "${job.company}" is in your blacklist.`);
+    throw new Error(`Company "${job.company}" is in your blocked companies list.`);
   }
 
   // Check match score against threshold
@@ -68,15 +102,21 @@ export async function queueJobApplication(job: JobListing): Promise<ApplicationR
     location: job.location,
     portal: job.portal,
     applyUrl: job.applyUrl,
+    salary: job.salary,
     matchScore: job.matchScore,
-    status: 'Pending review',
-    statusReason: 'Application worker queued and starting automated submission process...',
+    status: 'Needs Action',
+    statusReason: 'Queued for review and submission.',
+    tailoredResumeId: options?.resumeVersionId,
+    tailoredResumeVersion: options?.resumeVersionLabel,
+    resumeUsedType: options?.resumeUsedType,
+    originalFileId: options?.originalFileId,
+    originalFileName: options?.originalFileName,
     screenshots: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
-  await db.saveApplication(initialRecord);
+  await db.saveApplication(userId, initialRecord);
 
   // Try queueing to BullMQ
   const queue = getQueue();
@@ -87,17 +127,18 @@ export async function queueJobApplication(job: JobListing): Promise<ApplicationR
     } catch (err) {
       console.warn('[Queue] Failed to add to BullMQ, executing directly:', err);
       // Fall through to direct execution
-      processApplicationDirectly(initialRecord, job, profile, settings);
+      processApplicationDirectly(userId, initialRecord, job, profile, settings);
     }
   } else {
     // Process directly asynchronously without blocking API response
-    processApplicationDirectly(initialRecord, job, profile, settings);
+    processApplicationDirectly(userId, initialRecord, job, profile, settings);
   }
 
   return initialRecord;
 }
 
 async function processApplicationDirectly(
+  userId: string,
   record: ApplicationRecord,
   job: JobListing,
   profile: UserProfile,
@@ -106,10 +147,11 @@ async function processApplicationDirectly(
   try {
     const result = await executePlaywrightApplication(job, profile, settings);
 
-    const updated = await db.saveApplication({
+    const updated = await db.saveApplication(userId, {
       ...record,
       status: result.status,
       statusReason: result.statusReason,
+      failureReason: result.status === 'Failed' ? result.statusReason : undefined,
       screenshots: result.screenshots,
       requiresAttentionReason: result.requiresAttentionReason,
       questionsAnswered: result.questionsAnswered,
@@ -120,10 +162,10 @@ async function processApplicationDirectly(
     // In-app notification
     let notifType: 'success' | 'warning' | 'error' | 'info' = 'info';
     if (result.status === 'Applied') notifType = 'success';
-    if (result.status === 'Needs manual action') notifType = 'warning';
+    if (result.status === 'Needs Action' || result.status === 'Needs manual action') notifType = 'warning';
     if (result.status === 'Failed') notifType = 'error';
 
-    await db.addNotification({
+    await db.addNotification(userId, {
       title: `Application ${result.status}: ${job.company}`,
       message: `${job.title} at ${job.company} — ${result.statusReason}`,
       type: notifType,
@@ -141,6 +183,6 @@ async function processApplicationDirectly(
     }
   } catch (err: any) {
     console.error('Direct application execution error:', err);
-    await db.updateApplicationStatus(record.id, 'Failed', err.message || 'Worker processing error');
+    await db.updateApplicationStatus(userId, record.id, 'Failed', err.message || 'Worker processing error');
   }
 }

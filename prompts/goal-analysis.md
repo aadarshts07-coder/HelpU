@@ -53,7 +53,8 @@ Your mission is to perform a rigorous, honest, and high-impact career gap analys
    - `readinessBonus`: integer from 2 to 6.
    - If nothing in the catalog is relevant, return `"certifications": []`.
 
-6. **Privacy & Output Formatting**:
+6. **Simple, Beginner-Friendly Language & Output Formatting**:
+   - Write ALL summaries, gaps, `whyItMatters`, `whyForGoal`, and roadmap steps in **simple, clear, beginner-friendly English** that any student or developer can immediately understand. Explain any technical term briefly in plain words.
    - Never output or inquire about candidate personal contact details (email, phone, address).
    - Return **ONLY valid, parseable JSON** with no markdown fences, no conversational preamble, and no trailing comments.
 

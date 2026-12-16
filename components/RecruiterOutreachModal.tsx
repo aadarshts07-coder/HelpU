@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  Copy, 
-  Check, 
-  Send, 
-  Sparkles, 
-  Linkedin, 
-  Mail, 
-  Clock, 
+import { useLockBodyScroll } from '@/lib/useLockBodyScroll';
+import {
+  X,
+  Copy,
+  Check,
+  Send,
+  Sparkles,
+  Linkedin,
+  Mail,
+  Clock,
   RefreshCw,
   User,
   Building2
@@ -35,7 +36,7 @@ export default function RecruiterOutreachModal({
   const [recipientRole, setRecipientRole] = useState('Technical Recruiter');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-  
+
   const [templates, setTemplates] = useState<{
     linkedin: string;
     inmail: { subject: string; body: string };
@@ -88,6 +89,8 @@ export default function RecruiterOutreachModal({
     else setCustomizedContent(templates.followUp.body);
   }, [activeTab, templates]);
 
+  useLockBodyScroll(isOpen);
+
   if (!isOpen) return null;
 
   const handleCopy = () => {
@@ -97,9 +100,9 @@ export default function RecruiterOutreachModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp">
-        
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp max-h-[92dvh] overflow-y-auto">
+
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
           <div>
@@ -119,8 +122,10 @@ export default function RecruiterOutreachModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            aria-label="Close outreach modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -166,11 +171,10 @@ export default function RecruiterOutreachModal({
           <button
             type="button"
             onClick={() => setActiveTab('linkedin')}
-            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${
-              activeTab === 'linkedin'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-400 hover:text-slate-600'
-            }`}
+            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${activeTab === 'linkedin'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
           >
             <Linkedin className="w-3.5 h-3.5" />
             <span>LinkedIn Connect (&lt;300 chars)</span>
@@ -179,11 +183,10 @@ export default function RecruiterOutreachModal({
           <button
             type="button"
             onClick={() => setActiveTab('inmail')}
-            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${
-              activeTab === 'inmail'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-400 hover:text-slate-600'
-            }`}
+            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${activeTab === 'inmail'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Direct InMail / Email</span>
@@ -192,11 +195,10 @@ export default function RecruiterOutreachModal({
           <button
             type="button"
             onClick={() => setActiveTab('followup')}
-            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${
-              activeTab === 'followup'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-slate-400 hover:text-slate-600'
-            }`}
+            className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold transition-all border-b-2 ${activeTab === 'followup'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
           >
             <Clock className="w-3.5 h-3.5" />
             <span>5-Day Follow-Up</span>
@@ -218,16 +220,15 @@ export default function RecruiterOutreachModal({
 
           <div className="relative">
             <textarea
-              rows={ activeTab === 'linkedin' ? 4 : 8 }
+              rows={activeTab === 'linkedin' ? 4 : 8}
               value={customizedContent}
               onChange={(e) => setCustomizedContent(e.target.value)}
               className="w-full p-4 rounded-2xl border border-slate-200 text-xs text-slate-800 leading-relaxed outline-none focus:border-indigo-500 font-medium resize-none"
               placeholder="Outreach draft will appear here..."
             />
             {activeTab === 'linkedin' && (
-              <div className={`absolute bottom-3 right-4 text-[10px] font-bold ${
-                customizedContent.length > 290 ? 'text-rose-500' : 'text-slate-400'
-              }`}>
+              <div className={`absolute bottom-3 right-4 text-[10px] font-bold ${customizedContent.length > 290 ? 'text-rose-500' : 'text-slate-400'
+                }`}>
                 {customizedContent.length} / 300 chars
               </div>
             )}
@@ -250,11 +251,10 @@ export default function RecruiterOutreachModal({
             <button
               type="button"
               onClick={handleCopy}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                copied
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${copied
+                ? 'bg-emerald-600 text-white'
+                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }`}
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied to Clipboard!' : 'Copy Message'}</span>

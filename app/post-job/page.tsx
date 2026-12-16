@@ -119,7 +119,7 @@ export default function PostJobPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] bg-slate-50 text-slate-900 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
@@ -140,7 +140,7 @@ export default function PostJobPage() {
           <button
             type="button"
             onClick={() => setActiveTab('form')}
-            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex-1 min-h-[44px] py-2 text-xs font-bold rounded-xl transition-all touch-manipulation ${
               activeTab === 'form'
                 ? 'bg-white text-indigo-600 shadow-xs'
                 : 'text-slate-500 hover:text-slate-900'
@@ -151,7 +151,7 @@ export default function PostJobPage() {
           <button
             type="button"
             onClick={() => setActiveTab('feed')}
-            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex-1 min-h-[44px] py-2 text-xs font-bold rounded-xl transition-all touch-manipulation ${
               activeTab === 'feed'
                 ? 'bg-white text-indigo-600 shadow-xs'
                 : 'text-slate-500 hover:text-slate-900'
@@ -311,7 +311,7 @@ export default function PostJobPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 touch-manipulation"
             >
               {loading ? (
                 <>
@@ -361,7 +361,7 @@ export default function PostJobPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 touch-manipulation"
             >
               {loading ? (
                 <>

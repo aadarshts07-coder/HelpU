@@ -83,13 +83,13 @@ export default function StatsCard({
         cardMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
       }`}
     >
-      {/* 1. Header Row (Fixed h-9: Title Left, Icon Right — Zero Collision) */}
-      <div className="h-9 flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate mr-2">
+      {/* 1. Header Row (Title Left, Icon Right — full readable label without truncation) */}
+      <div className="min-h-9 flex items-start justify-between gap-2">
+        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide leading-snug">
           {title}
         </span>
         <div className="p-2 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 shrink-0">
-          <Icon className="w-5 h-5 text-indigo-600" />
+          <Icon className="w-4 h-4 text-indigo-600" />
         </div>
       </div>
 
@@ -131,9 +131,9 @@ export default function StatsCard({
 
       {/* 3. Footer Row (Fixed h-7: Sublabel Left, Trend/Pill Right) */}
       <div className="border-t border-slate-100 pt-2 flex flex-col justify-end">
-        <div className="flex items-center justify-between text-xs gap-2 min-w-0">
+        <div className="flex items-center justify-between text-xs gap-2 min-w-0 flex-wrap">
           {subtitle && (
-            <span className="text-slate-500 font-medium truncate min-w-0 flex-1" title={subtitle}>
+            <span className="text-slate-500 font-medium min-w-0" title={subtitle}>
               {subtitle}
             </span>
           )}

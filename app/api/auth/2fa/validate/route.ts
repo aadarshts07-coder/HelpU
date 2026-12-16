@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyTOTPCode, sha256Hash } from '@/lib/security';
 import { decryptCredential } from '@/lib/crypto';
-import { createSessionCookie, sanitizeRedirectUrl } from '@/lib/auth';
+import { sanitizeRedirectUrl } from '@/lib/auth';
+import { issueFullSessionCookies } from '@/lib/authServer';
 
 /**
  * POST /api/auth/2fa/validate
@@ -57,10 +58,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid authenticator code or backup recovery code.' }, { status: 401 });
     }
 
-    // 3. Issue Authenticated Session Cookie
-    const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https:');
+    // 3. Issue Authenticated Session Cookies
     const safeRedirect = sanitizeRedirectUrl(redirect);
-    const cookieHeader = createSessionCookie(user.id, Boolean(rememberMe), isHttps);
 
     await db.recordAuditLog({
       userId: user.id,
@@ -81,7 +80,7 @@ export async function POST(req: Request) {
       },
     });
 
-    response.headers.set('Set-Cookie', cookieHeader);
+    await issueFullSessionCookies({ user, req, headers: response.headers });
     return response;
   } catch (err: any) {
     console.error('2FA validation error:', err);

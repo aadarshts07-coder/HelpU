@@ -10,44 +10,85 @@ datasource db {
 }
 
 model User {
-  id                   String          @id @default(uuid())
-  email                String          @unique
-  name                 String
-  phone                String?
-  location             String?
-  linkedInUrl          String?
-  githubUrl            String?
-  portfolioUrl         String?
-  summary              String?
-  workPreference       String          @default("remote") // remote, hybrid, onsite, any
-  workAuthorization    String?
-  targetJobTitles      String[]
-  preferredLocations   String[]
-  salaryMin            Int?
-  salaryMax            Int?
-  salaryCurrency       String          @default("USD")
-  industries           String[]
-  status               String          @default("UNVERIFIED") // UNVERIFIED, ACTIVE, SUSPENDED
-  emailVerified        DateTime?
-  passwordHash         String?
-  failedLoginAttempts  Int             @default(0)
-  lockedUntil          DateTime?
-  twoFactorEnabled     Boolean         @default(false)
-  twoFactorSecret      String?
-  backupCodes          String[]
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
+  id                      String          @id @default(uuid())
+  email                   String          @unique
+  username                String?         @unique
+  name                    String
+  avatarUrl               String?
+  googleId                String?         @unique
+  authProvider            String          @default("password")
+  onboardingCompleted     Boolean         @default(false)
+  phone                   String?
+  location                String?
+  linkedInUrl             String?
+  githubUrl               String?
+  portfolioUrl            String?
+  summary                 String?
+  workPreference          String          @default("remote") // remote, hybrid, onsite, any
+  workAuthorization       String?
+  targetJobTitles         String[]
+  preferredLocations      String[]
+  salaryMin               Int?
+  salaryMax               Int?
+  salaryCurrency          String          @default("USD")
+  industries              String[]
+  status                  String          @default("UNVERIFIED") // UNVERIFIED, ACTIVE, SUSPENDED
+  emailVerified           DateTime?
+  lastLoginAt             DateTime?
+  passwordHash            String?
+  failedLoginAttempts     Int             @default(0)
+  lockedUntil             DateTime?
+  verificationLockedUntil DateTime?
+  twoFactorEnabled        Boolean         @default(false)
+  twoFactorSecret         String?
+  backupCodes             String[]
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
 
-  education            Education[]
-  experience           Experience[]
-  skills               Skill[]
-  projects             Project[]
-  certifications       Certification[]
-  languages            Language[]
-  resumeVersions       ResumeVersion[]
-  applications         Application[]
-  settings             Settings?
-  notifications        Notification[]
+  education               Education[]
+  experience              Experience[]
+  skills                  Skill[]
+  projects                Project[]
+  certifications          Certification[]
+  languages               Language[]
+  resumeVersions          ResumeVersion[]
+  applications            Application[]
+  settings                Settings?
+  notifications           Notification[]
+  verificationCodes       VerificationCode[]
+  sessions                Session[]
+}
+
+model VerificationCode {
+  id          String    @id @default(uuid())
+  userId      String
+  email       String
+  codeHash    String
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  expiresAt   DateTime
+  usedAt      DateTime?
+  isResend    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+}
+
+model Session {
+  id               String    @id @default(uuid())
+  userId           String
+  refreshTokenHash String    @unique
+  ipAddress        String?
+  userAgent        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  lastUsedAt       DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
 }
 
 model Education {

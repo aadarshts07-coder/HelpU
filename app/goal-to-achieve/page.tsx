@@ -3,9 +3,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import Sidebar from '@/components/Sidebar';
 import PageSlotReveal from '@/components/PageSlotReveal';
-import ConfettiCelebration from '@/components/ConfettiCelebration';
+
+const ConfettiCelebration = dynamic(() => import('@/components/ConfettiCelebration'), { ssr: false });
 import {
   Target,
   Sparkles,
@@ -222,30 +224,59 @@ export default function GoalToAchievePage() {
     loadInitialData();
   }, []);
 
-  // Format profile data into clean resume text
+  // Format profile / Resume Builder data into clean resume text
   const extractResumeText = (profile: UserProfile | null, resumeData: any): string => {
     if (resumeData && typeof resumeData === 'object') {
       const parts: string[] = [];
       if (resumeData.fullName) parts.push(`Name: ${resumeData.fullName}`);
+      if (resumeData.headline) parts.push(`Headline / Target Role: ${resumeData.headline}`);
       if (resumeData.summary) parts.push(`Summary: ${resumeData.summary}`);
-      if (resumeData.skillsCategorized) {
+
+      if (Array.isArray(resumeData.skills) && resumeData.skills.length > 0) {
+        parts.push(`Skills: ${resumeData.skills.join(', ')}`);
+      } else if (Array.isArray(resumeData.skillsCategorized) && resumeData.skillsCategorized.length > 0) {
         const skillsText = resumeData.skillsCategorized
           .map((sc: any) => `${sc.category}: ${sc.skills?.join(', ')}`)
           .join('\n');
         parts.push(`Skills:\n${skillsText}`);
       }
-      if (resumeData.experience) {
+
+      if (Array.isArray(resumeData.experience) && resumeData.experience.length > 0) {
         const expText = resumeData.experience
-          .map((e: any) => `${e.position} at ${e.company} (${e.duration}):\n- ${e.bullets?.join('\n- ')}`)
+          .map((e: any) => {
+            const roleTitle = e.role || e.position || 'Engineer';
+            const dateRange =
+              e.duration ||
+              [e.startDate, e.current ? 'Present' : e.endDate].filter(Boolean).join(' – ') ||
+              'Recent';
+            const bullets = Array.isArray(e.bullets) && e.bullets.length > 0 ? `\n- ${e.bullets.join('\n- ')}` : '';
+            return `${roleTitle} at ${e.company || 'Company'} (${dateRange})${bullets}`;
+          })
           .join('\n\n');
         parts.push(`Experience:\n${expText}`);
       }
-      if (resumeData.education) {
+
+      if (Array.isArray(resumeData.education) && resumeData.education.length > 0) {
         const eduText = resumeData.education
-          .map((edu: any) => `${edu.degree} in ${edu.field} from ${edu.institution}`)
+          .map((edu: any) =>
+            `${edu.degree || ''} ${edu.field ? `in ${edu.field}` : ''} from ${edu.institution || ''} ${edu.year ? `(${edu.year})` : ''}`.trim()
+          )
+          .filter(Boolean)
           .join('\n');
-        parts.push(`Education:\n${eduText}`);
+        if (eduText) parts.push(`Education:\n${eduText}`);
       }
+
+      if (Array.isArray(resumeData.projects) && resumeData.projects.length > 0) {
+        const projText = resumeData.projects
+          .map((p: any) => `${p.name || 'Project'}${p.techStack ? ` (${p.techStack})` : ''}: ${(p.bullets || []).join(' ')}`.trim())
+          .join('\n');
+        parts.push(`Projects:\n${projText}`);
+      }
+
+      if (Array.isArray(resumeData.certifications) && resumeData.certifications.length > 0) {
+        parts.push(`Certifications: ${resumeData.certifications.join(', ')}`);
+      }
+
       if (parts.length > 0) return parts.join('\n\n');
     }
 
@@ -286,16 +317,23 @@ export default function GoalToAchievePage() {
     setIsAnalyzing(true);
 
     try {
-      const [profRes, versRes] = await Promise.all([
+      const [profRes, versRes, rbVersRes] = await Promise.all([
         fetch('/api/profile'),
         fetch('/api/resume/versions').catch(() => null),
+        fetch('/api/resume-builder/versions').catch(() => null),
       ]);
 
       const profData = await profRes.json().catch(() => ({}));
       const profile: UserProfile | null = profData.profile || null;
 
       let latestResumeData: any = null;
-      if (versRes && versRes.ok) {
+      if (rbVersRes && rbVersRes.ok) {
+        const rbData = await rbVersRes.json().catch(() => ({}));
+        if (rbData.versions && rbData.versions.length > 0) {
+          latestResumeData = rbData.versions[0].resume;
+        }
+      }
+      if (!latestResumeData && versRes && versRes.ok) {
         const versData = await versRes.json().catch(() => ({}));
         if (versData.versions && versData.versions.length > 0) {
           latestResumeData = versData.versions[versData.versions.length - 1].resumeData;
@@ -743,7 +781,7 @@ export default function GoalToAchievePage() {
         localStorage.setItem('help_u_goal_gaps', JSON.stringify(highGaps));
       }
     }
-    router.push('/resume?focus=gaps');
+    router.push('/resume-builder?focus=gaps');
   };
 
   // SVG circular readiness ring parameters
@@ -752,15 +790,26 @@ export default function GoalToAchievePage() {
   const strokeDashoffset = ringCircumference - (currentScore / 100) * ringCircumference;
 
   return (
-    <div className="flex bg-page min-h-[calc(100vh-4rem)] text-slate-900 transition-colors relative selection:bg-indigo-500 selection:text-white">
+    <div className="flex bg-page min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-4rem)] text-slate-900 transition-colors relative selection:bg-indigo-500 selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-cyan-600 text-white shadow-xl text-xs font-bold border border-emerald-400">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-200" />
-            <span>{toastMessage}</span>
-            <button type="button" onClick={() => setToastMessage(null)} className="ml-2 hover:opacity-75">
-              <X className="w-3.5 h-3.5" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 lg:left-auto lg:translate-x-0 lg:bottom-6 lg:right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300"
+        >
+          <div className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-cyan-600 text-white shadow-xl text-xs font-bold border border-emerald-400">
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-100" />
+              <span className="break-words">{toastMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-white/15 shrink-0 touch-manipulation"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -771,17 +820,17 @@ export default function GoalToAchievePage() {
 
       <Sidebar />
       <PageSlotReveal pageTitle="Goal to Achieve">
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 relative">
+        <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 relative overflow-x-hidden">
           
           {/* ================= PAGE HEADER WITH SOFT GRADIENT MESH ================= */}
           <div className="relative pb-4 border-b border-slate-200">
             {/* Soft gradient-mesh glow behind title */}
-            <div className="absolute -top-10 left-0 w-96 h-28 bg-gradient-to-r from-indigo-500/15 via-violet-500/15 to-pink-500/15 blur-3xl pointer-events-none rounded-full" />
+            <div className="hidden lg:block absolute -top-10 left-0 max-w-full w-96 h-28 bg-gradient-to-r from-indigo-500/15 via-violet-500/15 to-pink-500/15 blur-3xl pointer-events-none rounded-full" />
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
               <div className="space-y-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
                     <Target className="w-5 h-5" />
                   </div>
                   <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
@@ -791,17 +840,17 @@ export default function GoalToAchievePage() {
                     New
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-500">
+                <p className="text-sm text-slate-500">
                   Bridge the exact gaps between your current resume and what top hiring committees demand for your dream role.
                 </p>
               </div>
 
               {record && (
-                <div className="flex items-center gap-2.5">
+                <div className="grid grid-cols-1 sm:flex items-center gap-2.5 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={handleFixInResumeEditor}
-                    className="px-4 py-2 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 hover:to-pink-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 active:translate-y-0 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 hover:to-pink-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 touch-manipulation"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Fix in Resume Editor</span>
@@ -810,7 +859,7 @@ export default function GoalToAchievePage() {
                     type="button"
                     onClick={handleAnalyze}
                     disabled={isAnalyzing}
-                    className="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all inline-flex items-center gap-1.5 shadow-xs hover:-translate-y-0.5 active:translate-y-0 whitespace-nowrap shrink-0"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all inline-flex items-center justify-center gap-1.5 shadow-xs hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0 touch-manipulation"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 text-indigo-600 ${isAnalyzing ? 'animate-spin' : ''}`} />
                     <span>Re-analyze</span>
@@ -858,7 +907,7 @@ export default function GoalToAchievePage() {
                   <select
                     value={timeline}
                     onChange={(e) => setTimeline(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-xs sm:text-sm text-slate-900 font-semibold rounded-xl border border-slate-200 focus:border-indigo-500 outline-none min-w-[190px]"
+                    className="w-full min-h-[44px] px-4 py-2.5 bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-sm text-slate-900 font-semibold rounded-xl border border-slate-200 focus:border-indigo-500 outline-none"
                   >
                     <option value="1 month">⚡ 1 month (Aggressive Sprint)</option>
                     <option value="3 months">🎯 3 months (Recommended)</option>
@@ -881,7 +930,7 @@ export default function GoalToAchievePage() {
                       key={chip}
                       type="button"
                       onClick={() => setGoal(chip)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                      className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all border touch-manipulation ${
                         isActive
                           ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 text-white border-transparent shadow-xs'
                           : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-200 shadow-2xs'
@@ -905,10 +954,10 @@ export default function GoalToAchievePage() {
                 type="button"
                 disabled={isAnalyzing}
                 onClick={handleAnalyze}
-                className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs text-white shadow-md transition-all inline-flex items-center justify-center gap-2 ${
+                className={`w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-xs text-white shadow-md transition-all inline-flex items-center justify-center gap-2 touch-manipulation ${
                   isAnalyzing
                     ? 'bg-indigo-300 cursor-wait'
-                    : 'bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 hover:to-pink-500 hover:-translate-y-0.5 active:translate-y-0 shadow-indigo-500/25'
+                    : 'bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 hover:to-pink-500 hover:-translate-y-0.5 active:scale-[0.98] shadow-indigo-500/25'
                 }`}
               >
                 {isAnalyzing ? (
@@ -942,19 +991,19 @@ export default function GoalToAchievePage() {
               </div>
               <div className="space-y-1 max-w-md mx-auto">
                 <h3 className="text-base font-bold text-slate-900">
-                  No Resume or Profile Found
+                  No Active Resume Found
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  To calculate your readiness score and find high-impact gaps, HELP U needs your work history and technical skills. Fill out your profile once to unlock personalized roadmaps.
+                  To calculate your readiness score and find high-impact gaps, HELP U needs your work history and technical skills. Upload or build your resume once to unlock personalized roadmaps.
                 </p>
               </div>
               <div className="pt-2">
                 <Link
-                  href="/profile"
+                  href="/resume-builder"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 text-white font-bold text-xs rounded-xl shadow-md transition-all shadow-indigo-500/20"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Go to Profile Builder →</span>
+                  <span>Go to Resume Builder →</span>
                 </Link>
               </div>
             </section>
@@ -1689,7 +1738,7 @@ export default function GoalToAchievePage() {
                               </div>
 
                               <p className="text-[11px] text-slate-700 leading-snug">
-                                Earn this credential → <strong>{evidence?.totalMentionCount || cert.openJobsMentionCount || 14} open roles</strong> list it at top employers:
+                                Companies hiring with this cert → <strong>{evidence?.totalMentionCount || cert.openJobsMentionCount || 14} open roles</strong> (e.g. {evidence?.sampleRoles?.[0]?.title || `${catalog.category.replace(/&.*/, '').trim()} Engineer`}). Click a company to see roles:
                               </p>
 
                               {/* Top 6 Employer Chips with Coloured Initials Avatar */}
@@ -2016,11 +2065,11 @@ export default function GoalToAchievePage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={handleFixInResumeEditor}
-                    className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 text-white font-bold text-xs rounded-xl shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 inline-flex items-center gap-1.5 shadow-indigo-500/25 whitespace-nowrap shrink-0"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 text-white font-bold text-xs rounded-xl shadow-md transition-all hover:-translate-y-0.5 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 shadow-indigo-500/25 whitespace-nowrap shrink-0 touch-manipulation"
                   >
                     <FileText className="w-4 h-4" />
                     <span>Fix in Resume Editor</span>

@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import Sidebar from '@/components/Sidebar';
 import PageSlotReveal from '@/components/PageSlotReveal';
-import TwoFactorSettingsModal from '@/components/TwoFactorSettingsModal';
+
+const TwoFactorSettingsModal = dynamic(() => import('@/components/TwoFactorSettingsModal'), { ssr: false });
 import { 
   Settings, 
   ShieldCheck, 
@@ -87,6 +89,11 @@ export default function SettingsPage() {
       });
 
       if (res.ok) {
+        const d = await res.json().catch(() => ({}));
+        if (d.settings) {
+          setSettings(d.settings);
+          window.dispatchEvent(new CustomEvent('helpu:settings-updated', { detail: d.settings }));
+        }
         setSaveSuccess(true);
         setLinkedinPass('');
         setIndeedPass('');
@@ -126,7 +133,7 @@ export default function SettingsPage() {
 
   if (loading || !settings) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)]">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-4rem)]">
         <Sidebar />
         <div className="flex-1 flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
@@ -136,20 +143,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-4rem)]">
       <Sidebar />
 
       <PageSlotReveal pageTitle="Settings and Privacy">
-        <main className="flex-1 p-6 lg:p-10 max-w-5xl mx-auto space-y-8">
+        <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-10 max-w-5xl mx-auto space-y-6 sm:space-y-8">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <Settings className="w-6 h-6 text-indigo-600" />
+              <Settings className="w-6 h-6 text-indigo-600 shrink-0" />
               <span>Settings, Automation & Privacy Controls</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Configure automation thresholds, review modes, portal credentials encryption, and data rights.
             </p>
           </div>
@@ -157,7 +164,7 @@ export default function SettingsPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md shadow-indigo-100 transition-all self-start sm:self-auto disabled:opacity-50"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-xs shadow-md shadow-indigo-100 transition-all disabled:opacity-50 touch-manipulation"
           >
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : saveSuccess ? 'Saved ✓' : 'Save Settings'}</span>
@@ -172,24 +179,25 @@ export default function SettingsPage() {
               <span>Automation Engine & Rate Limits</span>
             </h2>
 
-            {/* Pause/Resume Switch */}
+            {/* Auto-Apply On / Off & Pause Switch */}
             <button
+              type="button"
               onClick={() => setSettings({ ...settings, isPaused: !settings.isPaused })}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all border touch-manipulation ${
                 settings.isPaused
-                  ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
               }`}
             >
               {settings.isPaused ? (
                 <>
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  Resume Automation
+                  Auto-Apply: OFF (Click to Enable)
                 </>
               ) : (
                 <>
                   <Pause className="w-3.5 h-3.5 fill-current" />
-                  Pause Automation
+                  Auto-Apply: ON (Click to Pause)
                 </>
               )}
             </button>
@@ -328,7 +336,7 @@ export default function SettingsPage() {
               ))}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={newCompany}
@@ -344,7 +352,7 @@ export default function SettingsPage() {
                   }
                 }}
                 placeholder="Company name to ignore (Press Enter to add)"
-                className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 outline-none"
+                className="w-full min-w-0 sm:flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-xs rounded-xl border border-slate-200 outline-none"
               />
               <button
                 onClick={() => {
@@ -356,7 +364,7 @@ export default function SettingsPage() {
                     setNewCompany('');
                   }
                 }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 shrink-0 touch-manipulation"
               >
                 Add Company
               </button>
@@ -503,7 +511,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setShowTwoFactorModal(true)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all shadow-xs shrink-0 ${
+                className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition-all shadow-xs shrink-0 touch-manipulation ${
                   twoFactorActive
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-indigo-600 hover:bg-indigo-700 text-white'
@@ -516,20 +524,20 @@ export default function SettingsPage() {
 
             {/* Password & Active Session Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-900">Account Password</p>
                   <p className="text-[11px] text-slate-500">Encrypted with memory-hard scrypt</p>
                 </div>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
+                  className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors shrink-0"
                 >
                   Change →
                 </Link>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-900">Active Session</p>
                   <p className="text-[11px] text-emerald-600 font-semibold">Active now • AES-256 GCM</p>
@@ -537,10 +545,11 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={async () => {
+                    if (typeof window !== 'undefined') (window as any).__HELPU_LOGGING_OUT__ = true;
                     await fetch('/api/auth/logout', { method: 'POST' });
                     window.location.href = '/login';
                   }}
-                  className="text-xs font-bold text-rose-600 hover:text-rose-800 transition-colors"
+                  className="min-h-[44px] inline-flex items-center px-2 text-xs font-bold text-rose-600 hover:text-rose-800 transition-colors shrink-0 touch-manipulation"
                 >
                   Sign Out
                 </button>
@@ -574,21 +583,21 @@ export default function SettingsPage() {
             </div>
             <button
               onClick={handleExportData}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors shrink-0"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors shrink-0 touch-manipulation"
             >
               <Download className="w-4 h-4" />
               <span>Export Data (JSON)</span>
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
             <div>
               <p className="text-xs font-bold text-rose-600">Delete All My Data</p>
               <p className="text-[11px] text-slate-500">Permanently purge your account, credentials, resumes, and application history.</p>
             </div>
             <button
               onClick={() => setShowDeleteModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold text-xs transition-colors shrink-0"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold text-xs transition-colors shrink-0 touch-manipulation"
             >
               <Trash2 className="w-4 h-4" />
               <span>Purge All Data</span>
@@ -601,41 +610,42 @@ export default function SettingsPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4 animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="purge-modal-title">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
-              <AlertTriangle className="w-6 h-6" />
-              <h3 className="font-extrabold text-slate-900 text-base">Permanently Purge Data?</h3>
+              <AlertTriangle className="w-6 h-6 shrink-0" />
+              <h3 id="purge-modal-title" className="font-extrabold text-slate-900 text-base">Permanently Purge Data?</h3>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-xs text-slate-600 leading-relaxed">
               This action cannot be undone. All your stored profile details, generated resumes, job credentials, application tracker history, and screenshots will be wiped immediately.
             </p>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+              <label htmlFor="delete-confirm-input" className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
                 Type DELETE to confirm:
               </label>
               <input
+                id="delete-confirm-input"
                 type="text"
                 value={deleteConfirmation}
                 onChange={(e) => setDeleteConfirmation(e.target.value)}
                 placeholder="DELETE"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-rose-200 outline-none focus:border-rose-500 font-mono"
+                className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs rounded-xl border border-rose-200 outline-none focus:border-rose-500 font-mono"
               />
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => {
                   setShowDeleteModal(false);
                   setDeleteConfirmation('');
                 }}
-                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 sm:border-transparent touch-manipulation"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeleteAllData}
                 disabled={deleteConfirmation !== 'DELETE' || isDeleting}
-                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl disabled:opacity-50"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl disabled:opacity-50 touch-manipulation"
               >
                 {isDeleting ? 'Purging...' : 'Confirm Purge'}
               </button>

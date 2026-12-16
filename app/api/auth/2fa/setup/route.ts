@@ -2,20 +2,13 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { generateTOTPSecret, generateBackupCodes } from '@/lib/security';
 import { encryptCredential } from '@/lib/crypto';
-import { cookies } from 'next/headers';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function POST(req: Request) {
   try {
-    const cookieStore = cookies();
-    const sessionCookie = cookieStore.get('helpu_session')?.value;
-    if (!sessionCookie || sessionCookie === 'logged_out') {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    }
-
-    const user = (await db.getUserById(sessionCookie)) || (await db.getUserByEmail('alex.morgan@example.com'));
-    if (!user) {
-      return NextResponse.json({ error: 'User account not found' }, { status: 404 });
-    }
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const user = auth.user;
 
     // Generate TOTP Secret & 8 Backup Codes
     const { secret, otpauthUrl } = generateTOTPSecret(user.email, 'HELP U');

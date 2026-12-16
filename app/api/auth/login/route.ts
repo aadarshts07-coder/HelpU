@@ -1,65 +1,90 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/lib/db';
 import { verifyPassword } from '@/lib/security';
-import { 
-  checkRateLimit, 
-  recordFailedAttempt, 
-  resetRateLimit, 
-  sanitizeRedirectUrl, 
-  createSessionCookie,
-  SESSION_COOKIE_NAME 
+import {
+  checkRateLimit,
+  recordFailedAttempt,
+  resetRateLimit,
+  sanitizeRedirectUrl,
 } from '@/lib/auth';
+import { issueFullSessionCookies } from '@/lib/authServer';
+
+const LoginSchema = z.object({
+  identifier: z.string().trim().min(1, 'Please enter your username or email.').optional(),
+  email: z.string().trim().optional(),
+  username: z.string().trim().optional(),
+  password: z.string().min(1, 'Please enter your password.'),
+  rememberMe: z.boolean().optional().default(false),
+  redirect: z.string().optional(),
+});
 
 export async function POST(req: Request) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
-    const body = await req.json();
-    const { email = '', password = '', rememberMe = false, redirect = '/dashboard' } = body;
+    const rawBody = await req.json().catch(() => ({}));
+    const parsed = LoginSchema.safeParse(rawBody);
 
-    const trimmedEmail = (email || '').trim().toLowerCase();
-    const rateLimitKey = `${ip}:${trimmedEmail}`;
+    if (!parsed.success) {
+      const first = parsed.error.issues[0];
+      return NextResponse.json(
+        { error: first?.message || 'Username/email and password are required.' },
+        { status: 400 }
+      );
+    }
 
-    // 1. IP & Email Rate Limit / Brute Force Check
+    const rawIdentifier = (
+      parsed.data.identifier ||
+      parsed.data.username ||
+      parsed.data.email ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+
+    if (!rawIdentifier) {
+      return NextResponse.json(
+        { error: 'Please enter your username or email.', field: 'identifier' },
+        { status: 400 }
+      );
+    }
+
+    const { password, rememberMe, redirect } = parsed.data;
+    const rateLimitKey = `${ip}:${rawIdentifier}`;
+
+    // 1. IP & identifier rate limit check
     const rateCheck = checkRateLimit(rateLimitKey);
     if (!rateCheck.allowed) {
       return NextResponse.json(
-        { 
-          error: `Too many unsuccessful login attempts. For security, please wait ${rateCheck.retryAfterSeconds} seconds before trying again.`,
+        {
+          error: `Too many unsuccessful login attempts. Please wait ${rateCheck.retryAfterSeconds} seconds before trying again.`,
           locked: true,
-          retryAfter: rateCheck.retryAfterSeconds 
-        }, 
+          retryAfter: rateCheck.retryAfterSeconds,
+        },
         { status: 429 }
       );
     }
 
-    // 2. Input validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
-    }
-
-    if (!password || password.length < 4) {
-      return NextResponse.json({ error: 'Password must be at least 4 characters.' }, { status: 400 });
-    }
-
-    // 3. Database User Lookup
-    const user = await db.getUserByEmail(trimmedEmail);
+    // 2. Lookup user by username OR email
+    const user = await db.getUserByIdentifier(rawIdentifier);
 
     if (user) {
       // Check user-level lockout
       if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
         const retrySeconds = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 1000);
         return NextResponse.json(
-          { error: `Account temporarily locked due to repeated failed attempts. Please retry in ${retrySeconds} seconds.`, locked: true },
+          {
+            error: `Account temporarily locked due to repeated failed attempts. Please retry in ${retrySeconds} seconds.`,
+            locked: true,
+          },
           { status: 429 }
         );
       }
 
-      // Verify Password Hash
+      // Verify password hash (constant-time via scrypt + timingSafeEqual)
       const passwordMatches = await verifyPassword(password, user.passwordHash);
 
       if (!passwordMatches) {
-        // Increment user and IP failed attempts
         const newFailed = (user.failedLoginAttempts || 0) + 1;
         const willLock = newFailed >= 5;
         const lockedUntil = willLock ? new Date(Date.now() + 5 * 60 * 1000).toISOString() : null;
@@ -73,7 +98,7 @@ export async function POST(req: Request) {
 
         await db.recordAuditLog({
           userId: user.id,
-          email: trimmedEmail,
+          email: user.email,
           event: willLock ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILURE',
           ipAddress: ip,
           userAgent: req.headers.get('user-agent') || 'Unknown',
@@ -81,26 +106,17 @@ export async function POST(req: Request) {
 
         if (willLock) {
           return NextResponse.json(
-            { error: 'Too many failed login attempts. Your account is temporarily locked for 5 minutes for security.', locked: true },
+            {
+              error: 'Too many failed login attempts. Your account is temporarily locked for 5 minutes.',
+              locked: true,
+            },
             { status: 429 }
           );
         }
 
         return NextResponse.json(
-          { error: 'Email or password is incorrect. Please double-check your credentials.' },
+          { error: 'Invalid username/email or password.' },
           { status: 401 }
-        );
-      }
-
-      // Check Verification Status: Block unverified accounts!
-      if (user.status === 'UNVERIFIED' || !user.emailVerified) {
-        return NextResponse.json(
-          {
-            error: 'EMAIL_NOT_VERIFIED',
-            message: 'Your email address is not verified yet. Please verify your email before signing in.',
-            email: user.email,
-          },
-          { status: 403 }
         );
       }
 
@@ -111,7 +127,7 @@ export async function POST(req: Request) {
         );
       }
 
-      // Check 2FA
+      // Optional TOTP 2FA if user explicitly enabled it in Settings
       if (user.twoFactorEnabled) {
         return NextResponse.json({
           requires2FA: true,
@@ -120,18 +136,20 @@ export async function POST(req: Request) {
         });
       }
 
-      // Password matches and user is verified! Reset failed attempts
-      await db.updateUser(user.id, {
+      // Username/password authentication succeeds directly (never blocked by email OTP)
+      const nowIso = new Date().toISOString();
+      const updatedUser = await db.updateUser(user.id, {
+        status: 'ACTIVE',
         failedLoginAttempts: 0,
         lockedUntil: null,
-        lastLoginAt: new Date().toISOString(),
+        lastLoginAt: nowIso,
       });
       resetRateLimit(rateLimitKey);
 
-      // Session Rotation: Generate unique session token
-      const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https:');
-      const safeRedirect = sanitizeRedirectUrl(redirect);
-      const cookieHeader = createSessionCookie(user.id, Boolean(rememberMe), isHttps);
+      const safeRedirect =
+        user.onboardingCompleted === false
+          ? '/welcome'
+          : sanitizeRedirectUrl(redirect, '/dashboard');
 
       await db.recordAuditLog({
         userId: user.id,
@@ -139,6 +157,7 @@ export async function POST(req: Request) {
         event: 'LOGIN_SUCCESS',
         ipAddress: ip,
         userAgent: req.headers.get('user-agent') || 'Unknown',
+        metadata: { method: 'password' },
       });
 
       const response = NextResponse.json({
@@ -146,55 +165,41 @@ export async function POST(req: Request) {
         redirect: safeRedirect,
         user: {
           id: user.id,
-          email: user.email,
           name: user.name,
-          emailVerified: user.emailVerified,
+          username: user.username || null,
+          email: user.email,
+          onboardingCompleted: Boolean(user.onboardingCompleted),
         },
       });
 
-      response.headers.set('Set-Cookie', cookieHeader);
-      return response;
-    }
-
-    // 4. Fallback for demo credentials (if running before DB initialization)
-    const demoEmail = (process.env.NEXT_PUBLIC_DEMO_EMAIL || 'alex.morgan@example.com').toLowerCase();
-    const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD || 'CareerBoost2026!';
-
-    if (trimmedEmail === demoEmail && password === demoPassword) {
-      resetRateLimit(rateLimitKey);
-      const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https:');
-      const safeRedirect = sanitizeRedirectUrl(redirect);
-      const cookieHeader = createSessionCookie('usr_demo_101', Boolean(rememberMe), isHttps);
-
-      const response = NextResponse.json({
-        success: true,
-        redirect: safeRedirect,
-        user: {
-          id: 'usr_demo_101',
-          email: demoEmail,
-          name: 'Alex Morgan',
-          emailVerified: new Date().toISOString(),
-        },
+      await issueFullSessionCookies({
+        user: updatedUser || user,
+        rememberMe: Boolean(rememberMe),
+        req,
+        headers: response.headers,
       });
-      response.headers.set('Set-Cookie', cookieHeader);
+
       return response;
     }
 
-    // 5. Unknown account failed login
+    // Unknown account -> generic error without revealing whether account exists
     recordFailedAttempt(rateLimitKey);
     await db.recordAuditLog({
-      email: trimmedEmail,
+      email: rawIdentifier,
       event: 'LOGIN_FAILURE',
       ipAddress: ip,
       userAgent: req.headers.get('user-agent') || 'Unknown',
     });
 
     return NextResponse.json(
-      { error: 'Email or password is incorrect. Please double-check your credentials.' },
+      { error: 'Invalid username/email or password.' },
       { status: 401 }
     );
   } catch (err: any) {
-    console.error('Login error:', err);
-    return NextResponse.json({ error: 'An unexpected error occurred during login. Please try again.' }, { status: 500 });
+    console.error('[API POST /api/auth/login] Error:', err);
+    return NextResponse.json(
+      { error: 'An unexpected error occurred during login. Please try again.' },
+      { status: 500 }
+    );
   }
 }

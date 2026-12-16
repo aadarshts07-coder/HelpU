@@ -42,7 +42,7 @@ function ForgotPasswordContent() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-50">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 bg-slate-50">
       <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl space-y-6">
         
         {/* Brand Header */}
@@ -87,7 +87,7 @@ function ForgotPasswordContent() {
             <div className="pt-2">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm"
               >
                 <span>Return to Sign In</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -97,7 +97,7 @@ function ForgotPasswordContent() {
             <button
               type="button"
               onClick={() => setSubmitted(false)}
-              className="text-xs text-slate-400 hover:text-indigo-600 transition-colors font-medium"
+              className="min-h-[44px] px-3 text-xs text-slate-500 hover:text-indigo-600 transition-colors font-medium"
             >
               Didn't receive an email? Click here to try again
             </button>
@@ -116,13 +116,14 @@ function ForgotPasswordContent() {
                 <input
                   id="forgot-email"
                   type="email"
+                  inputMode="email"
                   required
                   autoFocus
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base sm:text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
                 />
               </div>
             </div>
@@ -130,7 +131,7 @@ function ForgotPasswordContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl text-white font-extrabold text-xs bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-100 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl text-white font-extrabold text-sm lg:text-xs bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-md shadow-indigo-100 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -148,7 +149,7 @@ function ForgotPasswordContent() {
             <div className="pt-2 text-center">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
@@ -157,7 +158,7 @@ function ForgotPasswordContent() {
           </form>
         )}
 
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
           <span>Secure AES-256 encrypted link expires in 15 minutes</span>
         </div>

@@ -44,6 +44,7 @@ export default function NotificationsPage() {
         body: JSON.stringify({ action: 'mark_all_read' }),
       });
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      window.dispatchEvent(new CustomEvent('helpu:notifications-updated'));
     } catch (e) {
       console.error(e);
     }
@@ -57,33 +58,34 @@ export default function NotificationsPage() {
         body: JSON.stringify({ action: 'mark_read', id }),
       });
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+      window.dispatchEvent(new CustomEvent('helpu:notifications-updated'));
     } catch (e) {
       console.error(e);
     }
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-4rem)]">
       <Sidebar />
 
       <PageSlotReveal pageTitle="In-App Notifications & Alerts">
-        <main className="flex-1 p-6 lg:p-10 max-w-4xl mx-auto space-y-6">
+        <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-10 max-w-4xl mx-auto space-y-5 sm:space-y-6">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <Bell className="w-6 h-6 text-indigo-600" />
+              <Bell className="w-6 h-6 text-indigo-600 shrink-0" />
               <span>In-App Notifications & Alerts</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Real-time updates regarding application submissions, verification challenges, and interview requests.
             </p>
           </div>
 
           <button
             onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-sm"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-bold transition-all shadow-sm touch-manipulation"
           >
             <Check className="w-3.5 h-3.5 text-emerald-600" />
             <span>Mark All Read</span>
@@ -147,8 +149,9 @@ export default function NotificationsPage() {
                   {!n.read && (
                     <button
                       onClick={() => markSingleRead(n.id)}
-                      className="text-xs font-semibold text-slate-400 hover:text-indigo-600 px-2 py-1 rounded-lg"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-xs font-semibold text-slate-400 hover:text-indigo-600 p-2 rounded-xl border border-slate-200/70 touch-manipulation"
                       title="Mark as read"
+                      aria-label="Mark notification as read"
                     >
                       <Check className="w-4 h-4" />
                     </button>

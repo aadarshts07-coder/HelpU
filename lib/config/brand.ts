@@ -42,6 +42,29 @@ export function getPortalSourceLabel(sourceId: string): string {
       return 'LinkedIn';
     case 'indeed':
       return 'Indeed';
+    case 'glassdoor':
+      return 'Glassdoor';
+    case 'wellfound':
+      return 'Wellfound';
+    case 'y combinator':
+    case 'yc':
+      return 'Y Combinator';
+    case 'remote ok':
+    case 'remoteok':
+      return 'Remote OK';
+    case 'jobcase':
+      return 'Jobcase';
+    case 'remotive':
+      return 'Remotive';
+    case 'arbeitnow':
+      return 'Arbeitnow';
+    case 'the muse':
+    case 'themuse':
+      return 'The Muse';
+    case 'smartrecruiters':
+      return 'SmartRecruiters';
+    case 'adzuna':
+      return 'Adzuna';
     case 'naukri':
       return 'Naukri';
     case 'greenhouse':

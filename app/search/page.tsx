@@ -34,10 +34,12 @@ import {
 } from 'lucide-react';
 import { NormalizedJob } from '../api/search/jobs/route';
 import { BRAND, getPortalSourceLabel } from '@/lib/config/brand';
+import JobSalaryDisplay from '@/components/JobSalaryDisplay';
 import CountryFlag from '@/components/CountryFlag';
 import CascadingLocationFilter from '@/components/CascadingLocationFilter';
 import { getCountryByCode, getCountryName, EU_COUNTRY_CODES, extractCountryCodeFromLocation } from '@/lib/countries';
 import { getStateName } from '@/lib/locations';
+import { useLockBodyScroll } from '@/lib/useLockBodyScroll';
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
@@ -48,7 +50,9 @@ function SearchPageContent() {
   const initialType = searchParams.get('type') || 'all';
   const initialMode = searchParams.get('work_mode') || searchParams.get('mode') || 'all';
   const initialLevel = searchParams.get('seniority') || searchParams.get('level') || 'all';
+  const initialJobType = searchParams.get('job_type') || 'all';
   const initialPosted = searchParams.get('posted') || 'all';
+  const initialMinSalaryLpa = searchParams.get('min_salary_lpa') || '0';
   const initialSource = searchParams.get('source') || 'all';
   const initialLocation = searchParams.get('location') || '';
   const initialCountries = searchParams.get('countries') || '';
@@ -84,13 +88,21 @@ function SearchPageContent() {
   );
   const [workMode, setWorkMode] = useState<string>(initialMode);
   const [expLevel, setExpLevel] = useState<string>(initialLevel);
+  const [jobType, setJobType] = useState<string>(initialJobType);
   const [datePosted, setDatePosted] = useState<string>(initialPosted);
   const [sourcePortal, setSourcePortal] = useState<string>(initialSource);
   const [internshipPaid, setInternshipPaid] = useState<string>('all');
   const [internshipDuration, setInternshipDuration] = useState<string>('');
+  const [minSalaryLpa, setMinSalaryLpa] = useState<string>(initialMinSalaryLpa);
   const [locationInput, setLocationInput] = useState<string>(initialLocation);
-  const [sortBy, setSortBy] = useState<'relevant' | 'newest' | 'nearest'>('relevant');
+  const [sortBy, setSortBy] = useState<'relevant' | 'newest' | 'nearest' | 'salary_desc' | 'salary_asc'>('newest');
   const [page, setPage] = useState<number>(1);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const [exchangeRateMeta, setExchangeRateMeta] = useState<{
+    rateDate?: string | null;
+    isFallback?: boolean;
+    source?: string;
+  } | null>(null);
 
   // Data state
   const [jobs, setJobs] = useState<NormalizedJob[]>([]);
@@ -134,6 +146,8 @@ function SearchPageContent() {
   const [reportDetails, setReportDetails] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
+  useLockBodyScroll(Boolean(confirmModalJob || reportModalJob || isAlertModalOpen || showMobileFilters));
+
   // Load saved bookmarks from localStorage
   useEffect(() => {
     try {
@@ -152,6 +166,7 @@ function SearchPageContent() {
     const urlType = searchParams.get('type') || 'all';
     const urlMode = searchParams.get('work_mode') || searchParams.get('mode') || 'all';
     const urlLevel = searchParams.get('seniority') || searchParams.get('level') || 'all';
+    const urlJobType = searchParams.get('job_type') || 'all';
     const urlLoc = searchParams.get('location') || '';
     const urlSource = searchParams.get('source') || 'all';
     const urlPosted = searchParams.get('posted') || 'all';
@@ -172,6 +187,7 @@ function SearchPageContent() {
     }
     setWorkMode(urlMode);
     setExpLevel(urlLevel);
+    setJobType(urlJobType);
     setLocationInput(urlLoc);
     setSourcePortal(urlSource);
     setDatePosted(urlPosted);
@@ -213,20 +229,27 @@ function SearchPageContent() {
     router.push(`/search?${next.toString()}`);
   }, [searchParams, router]);
 
-  // Fetch jobs
+  // Fetch jobs (page 1 replaces list; page > 1 appends for Load More)
   const fetchSearchResults = useCallback(async () => {
-    setLoading(true);
+    const isAppending = page > 1;
+    if (isAppending) {
+      setLoadingMore(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
       const params = new URLSearchParams();
       if (query) params.set('q', query);
       if (typeFilter !== 'all') params.set('type', typeFilter);
+      if (jobType !== 'all') params.set('job_type', jobType);
       if (workMode !== 'all') params.set('mode', workMode);
       if (expLevel !== 'all') params.set('level', expLevel);
       if (datePosted !== 'all') params.set('posted', datePosted);
       if (sourcePortal !== 'all') params.set('source', sourcePortal);
       if (internshipPaid !== 'all') params.set('paid', internshipPaid);
       if (internshipDuration) params.set('duration', internshipDuration);
+      if (minSalaryLpa && minSalaryLpa !== '0') params.set('min_salary_lpa', minSalaryLpa);
       if (locationInput) params.set('location', locationInput);
       if (selectedCountries.length > 0) params.set('countries', selectedCountries.join(','));
       if (selectedStates.length > 0) params.set('states', selectedStates.join(','));
@@ -244,11 +267,20 @@ function SearchPageContent() {
         throw new Error(`Search request failed with status ${res.status}`);
       }
       const data = await res.json();
-      setJobs(data.jobs || []);
+      const incoming: NormalizedJob[] = data.jobs || [];
+      setJobs((prev) => {
+        if (!isAppending) return incoming;
+        const existingIds = new Set(prev.map((j) => j.id));
+        const nextItems = incoming.filter((j) => !existingIds.has(j.id));
+        return [...prev, ...nextItems];
+      });
       setFallbackJobs(data.fallbackJobs || []);
       setFallbackInfo(data.fallbackInfo || null);
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 1);
+      if (data.exchangeRateMeta) {
+        setExchangeRateMeta(data.exchangeRateMeta);
+      }
       if (data.facets) {
         setFacets(data.facets);
       }
@@ -262,16 +294,19 @@ function SearchPageContent() {
       setError(err.message || 'Unable to load search results.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [
     query,
     typeFilter,
+    jobType,
     workMode,
     expLevel,
     datePosted,
     sourcePortal,
     internshipPaid,
     internshipDuration,
+    minSalaryLpa,
     locationInput,
     selectedCountries,
     selectedStates,
@@ -387,12 +422,14 @@ function SearchPageContent() {
 
   const handleResetFilters = () => {
     setTypeFilter('all');
+    setJobType('all');
     setWorkMode('all');
     setExpLevel('all');
     setDatePosted('all');
     setSourcePortal('all');
     setInternshipPaid('all');
     setInternshipDuration('');
+    setMinSalaryLpa('0');
     setLocationInput('');
     setSelectedCountries([]);
     setSelectedStates([]);
@@ -401,7 +438,7 @@ function SearchPageContent() {
     setUserLng(null);
     setRadius(50);
     setUserLocationLabel('');
-    setSortBy('relevant');
+    setSortBy('newest');
     setPage(1);
     setSearchInput('');
     setQuery('');
@@ -474,14 +511,37 @@ function SearchPageContent() {
     });
   };
 
-  const toggleSaveJob = (job: NormalizedJob) => {
+  const toggleSaveJob = async (job: NormalizedJob) => {
     const updated = new Set(savedJobIds);
-    if (updated.has(job.id)) {
+    const removing = updated.has(job.id);
+    if (removing) {
       updated.delete(job.id);
       showToast(`Removed "${job.title}" from saved bookmarks.`, 'info');
     } else {
       updated.add(job.id);
-      showToast(`Saved "${job.title}" to bookmarks!`, 'success');
+      showToast(`Saved "${job.title}" to Saved & Tracked!`, 'success');
+      try {
+        await fetch('/api/find-jobs/saved', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            externalId: job.id,
+            title: job.title,
+            company: job.company,
+            location: job.location || 'Remote',
+            workMode: job.work_mode || 'remote',
+            jobType: job.job_type || (job.type === 'internship' ? 'internship' : 'fulltime'),
+            salary: job.salary_or_stipend || undefined,
+            salaryCurrency: job.salary_currency,
+            sourceName: getPortalSourceLabel(job.source),
+            sourceUrl: job.url,
+            requiresFollowAttribution: Boolean(job.requires_follow_attribution),
+            status: 'Saved',
+          }),
+        });
+      } catch {
+        // non-blocking save to tracker
+      }
     }
     setSavedJobIds(updated);
     try {
@@ -545,9 +605,8 @@ function SearchPageContent() {
     return (
       <article
         key={job.id}
-        className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all space-y-4 ${
-          isFallback ? 'border-indigo-100 hover:border-indigo-300 shadow-2xs' : 'border-slate-200 hover:border-indigo-300 hover:shadow-md'
-        }`}
+        className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all space-y-4 ${isFallback ? 'border-indigo-100 hover:border-indigo-300 shadow-2xs' : 'border-slate-200 hover:border-indigo-300 hover:shadow-md'
+          }`}
       >
         {/* Top Header Row */}
         <div className="flex items-start justify-between gap-3">
@@ -558,11 +617,10 @@ function SearchPageContent() {
               </h2>
               {/* Job vs Internship Badge */}
               <span
-                className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${
-                  job.type === 'internship'
+                className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${job.type === 'internship'
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                }`}
+                  }`}
               >
                 {job.type === 'internship' ? 'Internship' : 'Job'}
               </span>
@@ -617,12 +675,13 @@ function SearchPageContent() {
               <span className="capitalize px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-medium">
                 {job.work_mode}
               </span>
-              {job.salary_or_stipend && (
-                <span className="font-bold text-emerald-700 flex items-center gap-1">
-                  <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-                  {job.salary_or_stipend}
-                </span>
-              )}
+            </div>
+            <div className="pt-1">
+              <JobSalaryDisplay
+                salaryInr={job.salary_inr}
+                rawSalary={job.salary_or_stipend}
+                variant="card"
+              />
             </div>
           </div>
 
@@ -634,22 +693,20 @@ function SearchPageContent() {
                 Manual Login ATS
               </span>
             )}
-            <span className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg border ${
-              job.source === 'freehire'
+            <span className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg border ${job.source === 'freehire'
                 ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                 : 'text-slate-600 bg-slate-100 border-slate-200/60'
-            }`}>
+              }`}>
               {job.source === 'freehire' && <Zap className="w-3 h-3 text-amber-500" />}
               {getPortalSourceLabel(job.source)}
             </span>
             <button
               type="button"
               onClick={() => toggleSaveJob(job)}
-              className={`p-2 rounded-xl border transition-all ${
-                isSaved
+              className={`p-2 rounded-xl border transition-all ${isSaved
                   ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
                   : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50'
-              }`}
+                }`}
               title={isSaved ? 'Remove from saved' : 'Save bookmark'}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current text-indigo-600' : ''}`} />
@@ -660,6 +717,18 @@ function SearchPageContent() {
         {/* Description Snippet */}
         <div className="text-xs text-slate-600 leading-relaxed">
           <p className={isExpanded ? '' : 'line-clamp-2'}>{job.description}</p>
+          {isExpanded && (
+            <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Compensation (INR)
+              </span>
+              <JobSalaryDisplay
+                salaryInr={job.salary_inr}
+                rawSalary={job.salary_or_stipend}
+                variant="detail"
+              />
+            </div>
+          )}
           {isExpanded && job.requirements && job.requirements.length > 0 && (
             <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -699,26 +768,38 @@ function SearchPageContent() {
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* 1. Apply on Employer ATS */}
+            {/* 1. Apply on External Source / Employer ATS */}
             <a
               href={job.url}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={job.requires_follow_attribution ? 'noopener' : 'noopener noreferrer'}
               className="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5"
             >
-              <span>Apply on ATS</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+              <span>Apply</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-200" />
             </a>
+
+            {/* 2. Save Bookmark to Saved & Tracked */}
+            <button
+              type="button"
+              onClick={() => toggleSaveJob(job)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all inline-flex items-center gap-1.5 border ${isSaved
+                  ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+                }`}
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current text-indigo-600' : 'text-slate-400'}`} />
+              <span>{isSaved ? 'Saved' : 'Save'}</span>
+            </button>
 
             {/* 2. Add to Tracker */}
             <button
               type="button"
               onClick={() => handleAddToTracker(job)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all inline-flex items-center gap-1.5 border ${
-                isTracked
+              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all inline-flex items-center gap-1.5 border ${isTracked
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-              }`}
+                }`}
             >
               {isTracked ? (
                 <>
@@ -759,24 +840,33 @@ function SearchPageContent() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50 text-slate-900 pb-16 scroll-pt-[190px]">
+    <div className="min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)] bg-slate-50 text-slate-900 pb-24 lg:pb-16 scroll-pt-[190px]">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 lg:left-auto lg:translate-x-0 lg:bottom-6 lg:right-6 z-50 animate-in fade-in slide-in-from-bottom-3"
+        >
           <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold border ${
-              toast.type === 'success'
+            className={`flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold border ${toast.type === 'success'
                 ? 'bg-emerald-600 text-white border-emerald-500'
                 : toast.type === 'error'
-                ? 'bg-red-600 text-white border-red-500'
-                : 'bg-slate-800 text-white border-slate-700'
-            }`}
+                  ? 'bg-red-600 text-white border-red-500'
+                  : 'bg-slate-800 text-white border-slate-700'
+              }`}
           >
-            {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />}
-            {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />}
-            <span>{toast.message}</span>
-            <button onClick={() => setToast(null)} className="ml-2 hover:opacity-75">
-              <X className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-200 shrink-0" />}
+              {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />}
+              <span className="break-words">{toast.message}</span>
+            </div>
+            <button
+              onClick={() => setToast(null)}
+              className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-white/15 shrink-0 touch-manipulation"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -784,11 +874,11 @@ function SearchPageContent() {
 
       {/* Confirmation Modal for "Apply with my profile" */}
       {confirmModalJob && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-start justify-between">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
@@ -798,36 +888,37 @@ function SearchPageContent() {
               </div>
               <button
                 onClick={() => setConfirmModalJob(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 touch-manipulation"
+                aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="text-slate-500 font-medium">Position:</span>
-                <span className="font-bold text-slate-900">{confirmModalJob.title}</span>
+                <span className="font-bold text-slate-900 text-right">{confirmModalJob.title}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="text-slate-500 font-medium">Company:</span>
-                <span className="font-bold text-slate-900">{confirmModalJob.company}</span>
+                <span className="font-bold text-slate-900 text-right">{confirmModalJob.company}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span className="text-slate-500 font-medium">Source Portal:</span>
-                <span className="font-semibold text-slate-700">{confirmModalJob.source}</span>
+                <span className="font-semibold text-slate-700 text-right">{confirmModalJob.source}</span>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-xs text-slate-600 leading-relaxed">
               This will add the job to your <strong>Application Tracker</strong> in review mode. Your profile will be used to generate a customized cover letter and tailored resume draft before submission.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmModalJob(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 sm:border-transparent transition-colors touch-manipulation"
               >
                 Cancel
               </button>
@@ -835,7 +926,7 @@ function SearchPageContent() {
                 type="button"
                 disabled={isApplyingWithProfile}
                 onClick={handleConfirmApplyWithProfile}
-                className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition-all flex items-center gap-1.5"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 touch-manipulation"
               >
                 {isApplyingWithProfile ? (
                   <>
@@ -855,12 +946,12 @@ function SearchPageContent() {
       )}
 
       {/* Top Search & Filter Bar */}
-      <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-xs">
+      <div className="bg-white border-b border-slate-200 sticky top-14 sm:top-16 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3 items-center">
             {/* Search Input */}
             <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
@@ -871,16 +962,17 @@ function SearchPageContent() {
                   }
                 }}
                 placeholder="Search jobs & internships by title, company, or keyword…"
-                className="w-full pl-10 pr-10 py-2.5 bg-slate-50 hover:bg-slate-100/60 focus:bg-white text-xs sm:text-sm text-slate-800 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all outline-none"
+                className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-slate-50 hover:bg-slate-100/60 focus:bg-white text-sm text-slate-800 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all outline-none"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 p-0.5 transition-colors"
+                  className="absolute right-1.5 top-1.5 min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg transition-colors touch-manipulation"
                   title="Clear search"
+                  aria-label="Clear search"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -893,11 +985,10 @@ function SearchPageContent() {
                   setTypeFilter('all');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === 'all'
+                className={`flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all touch-manipulation ${typeFilter === 'all'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 All
               </button>
@@ -907,11 +998,10 @@ function SearchPageContent() {
                   setTypeFilter('job');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === 'job'
+                className={`flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all touch-manipulation ${typeFilter === 'job'
                     ? 'bg-white text-indigo-600 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 Jobs
               </button>
@@ -921,11 +1011,10 @@ function SearchPageContent() {
                   setTypeFilter('internship');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === 'internship'
+                className={`flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all touch-manipulation ${typeFilter === 'internship'
                     ? 'bg-white text-emerald-600 shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 Internships
               </button>
@@ -933,17 +1022,17 @@ function SearchPageContent() {
 
             <button
               type="submit"
-              className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 touch-manipulation"
             >
               <span>Search</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            {/* Mobile Filter Toggle */}
+            {/* Mobile & Tablet Filter Drawer Toggle */}
             <button
               type="button"
               onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="sm:hidden w-full py-2 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 bg-slate-50"
+              className="lg:hidden w-full sm:w-auto min-h-[44px] py-2 px-4 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 touch-manipulation"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
               <span>Filters ({typeFilter !== 'all' || workMode !== 'all' || hasAnyLocationActive ? 'Active' : 'All'})</span>
@@ -963,11 +1052,10 @@ function SearchPageContent() {
                 setWorkMode(nextMode);
                 syncFilterToUrl({ work_mode: nextMode });
               }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${
-                workMode === 'remote'
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${workMode === 'remote'
                   ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-              }`}
+                }`}
             >
               🌐 Remote
             </button>
@@ -978,11 +1066,10 @@ function SearchPageContent() {
                 setTypeFilter(nextType);
                 syncFilterToUrl({ type: nextType });
               }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${
-                typeFilter === 'internship'
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${typeFilter === 'internship'
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-              }`}
+                }`}
             >
               🎓 Internships
             </button>
@@ -1004,11 +1091,10 @@ function SearchPageContent() {
                     setSearchInput(nextQ);
                     syncFilterToUrl({ q: nextQ });
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${
-                    active
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${active
                       ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                       : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }`}
+                    }`}
                 >
                   {chip.label}
                 </button>
@@ -1058,11 +1144,10 @@ function SearchPageContent() {
                 key={chip.code}
                 type="button"
                 onClick={chip.toggle}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${
-                  chip.active
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all border ${chip.active
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                }`}
+                  }`}
               >
                 <CountryFlag code={chip.code} className="w-3.5 h-3.5 shrink-0" />
                 <span>{chip.label}</span>
@@ -1076,24 +1161,41 @@ function SearchPageContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* ================= LEFT FILTER SIDEBAR ================= */}
-          {/* Layout bug fix: sticky top-[188px] prevents overlap with top search bar (h-16 + ~124px = 188px) */}
+          {showMobileFilters && (
+            <div
+              className="lg:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
+              onClick={() => setShowMobileFilters(false)}
+              aria-hidden="true"
+            />
+          )}
           <aside
-            className={`${
-              showMobileFilters ? 'block' : 'hidden'
-            } lg:block lg:col-span-1 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-6 sticky top-[188px] max-h-[calc(100vh-210px)] overflow-y-auto custom-scrollbar`}
+            className={`${showMobileFilters
+                ? 'fixed inset-x-0 bottom-0 top-14 z-50 flex flex-col rounded-t-3xl lg:rounded-3xl'
+                : 'hidden'
+              } lg:block lg:static lg:col-span-1 bg-white p-5 rounded-3xl border border-slate-200 shadow-xl lg:shadow-xs space-y-6 lg:sticky lg:top-[188px] lg:max-h-[calc(100dvh-210px)] overflow-y-auto custom-scrollbar`}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">Filters</h3>
               </div>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
-              >
-                Reset All
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="min-h-[36px] px-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 touch-manipulation"
+                >
+                  Reset All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFilters(false)}
+                  className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 touch-manipulation"
+                  aria-label="Close filters"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Work Mode */}
@@ -1172,6 +1274,37 @@ function SearchPageContent() {
               </div>
             </div>
 
+            {/* Job Type */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Job Type
+              </label>
+              <div className="space-y-1.5">
+                {[
+                  { value: 'all', label: 'All Job Types' },
+                  { value: 'fulltime', label: 'Full-time' },
+                  { value: 'parttime', label: 'Part-time' },
+                  { value: 'contract', label: 'Contract' },
+                  { value: 'internship', label: 'Internship' },
+                ].map((jt) => (
+                  <label key={jt.value} className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="jobType"
+                      value={jt.value}
+                      checked={jobType === jt.value}
+                      onChange={(e) => {
+                        setJobType(e.target.value);
+                        setPage(1);
+                      }}
+                      className="text-indigo-600 focus:ring-indigo-500 rounded"
+                    />
+                    <span>{jt.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
             {/* Date Posted */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -1202,6 +1335,37 @@ function SearchPageContent() {
               </div>
             </div>
 
+            {/* Minimum Yearly Salary (INR) */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Min Salary (Yearly INR)
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { value: '0', label: 'Any' },
+                  { value: '10', label: '₹10+ LPA' },
+                  { value: '20', label: '₹20+ LPA' },
+                  { value: '35', label: '₹35+ LPA' },
+                  { value: '50', label: '₹50+ LPA' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setMinSalaryLpa(opt.value);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${minSalaryLpa === opt.value
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Source Portal */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -1215,21 +1379,26 @@ function SearchPageContent() {
                 }}
                 className="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-semibold outline-none focus:border-indigo-500 focus:bg-white"
               >
-                <option value="all">🌐 All Portals (Aggregated)</option>
-                <optgroup label="Live ATS Search (5.8M+ Tech Jobs)">
+                <option value="all">🌐 All Live Sources</option>
+                <optgroup label="Live Job APIs (Auto-Fetched)">
+                  <option value="remote ok">Remote OK (Live API)</option>
+                  <option value="y combinator">Y Combinator (Live HN API)</option>
+                  <option value="remotive">Remotive</option>
+                  <option value="the muse">The Muse</option>
+                  <option value="arbeitnow">Arbeitnow</option>
                   <option value="freehire">⚡ {BRAND.portalName}</option>
+                </optgroup>
+                <optgroup label="Optional Aggregator (If Keyed)">
+                  <option value="linkedin">LinkedIn</option>
+                  <option value="indeed">Indeed</option>
+                  <option value="glassdoor">Glassdoor</option>
                 </optgroup>
                 <optgroup label="Direct Company Portals (Official)">
                   <option value="cisco">🏢 Cisco Careers (Official)</option>
                   <option value="redhat">🎩 Red Hat Careers (Official)</option>
                   <option value="bosch">⚙️ Bosch Careers (Official)</option>
                   <option value="pricol">🚗 Pricol Careers (Official)</option>
-                </optgroup>
-                <optgroup label="Aggregators & Platforms">
-                  <option value="linkedin">LinkedIn</option>
-                  <option value="indeed">Indeed</option>
-                  <option value="naukri">Naukri</option>
-                  <option value="greenhouse">Greenhouse / Lever</option>
+                  <option value="greenhouse">Greenhouse / SmartRecruiters ATS</option>
                   <option value="direct">Direct Career Pages</option>
                 </optgroup>
               </select>
@@ -1254,11 +1423,10 @@ function SearchPageContent() {
                           setInternshipPaid(status);
                           setPage(1);
                         }}
-                        className={`flex-1 py-1 text-[11px] rounded-lg font-semibold capitalize border ${
-                          internshipPaid === status
+                        className={`flex-1 py-1 text-[11px] rounded-lg font-semibold capitalize border ${internshipPaid === status
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                             : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                        }`}
+                          }`}
                       >
                         {status}
                       </button>
@@ -1308,6 +1476,18 @@ function SearchPageContent() {
                 </div>
               </div>
             </div>
+
+            {showMobileFilters && (
+              <div className="lg:hidden sticky bottom-0 pt-3 pb-2 bg-white border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFilters(false)}
+                  className="w-full min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm touch-manipulation"
+                >
+                  Show Results ({total})
+                </button>
+              </div>
+            )}
           </aside>
 
           {/* ================= RIGHT RESULTS COLUMN ================= */}
@@ -1342,8 +1522,12 @@ function SearchPageContent() {
                     {total} found
                   </span>
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  General search • Independent of candidate profile & automation rules
+                <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
+                  <span>Auto-fetched live jobs across Remote OK, Y Combinator, ATS &amp; open feeds</span>
+                  <span>·</span>
+                  <Link href="/tracker?tab=saved" className="text-indigo-600 font-bold hover:underline">
+                    View Saved &amp; Tracked →
+                  </Link>
                 </p>
               </div>
 
@@ -1360,6 +1544,8 @@ function SearchPageContent() {
                 >
                   <option value="relevant">Most Relevant</option>
                   <option value="newest">Newest First</option>
+                  <option value="salary_desc">Salary: High → Low (INR)</option>
+                  <option value="salary_asc">Salary: Low → High (INR)</option>
                   {userLat !== null && userLng !== null && (
                     <option value="nearest">📍 Nearest to Me</option>
                   )}
@@ -1600,8 +1786,8 @@ function SearchPageContent() {
                   {hasAnyLocationActive
                     ? `We couldn't find any listings matching "${query || 'current filters'}" in your selected location. Try expanding the distance radius, removing city/state restrictions, or checking "Include Remote jobs".`
                     : sourcePortal !== 'all'
-                    ? `We couldn't find any opportunities currently open directly on ${sourcePortal.toUpperCase()} careers matching "${query || 'current filters'}". Try searching across all portals or broadening your keyword query.`
-                    : `We couldn't find any listings matching "${query || 'your filters'}". Try adjusting your keywords, broadening the location, or resetting the filters.`}
+                      ? `We couldn't find any opportunities currently open directly on ${sourcePortal.toUpperCase()} careers matching "${query || 'current filters'}". Try searching across all portals or broadening your keyword query.`
+                      : `We couldn't find any listings matching "${query || 'your filters'}". Try adjusting your keywords, broadening the location, or resetting the filters.`}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
                   <button
@@ -1649,41 +1835,51 @@ function SearchPageContent() {
               <div className="space-y-4">
                 {jobs.map((job) => renderJobCard(job, false))}
 
-                {/* Pagination Controls */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mt-6">
+                {/* Load More Pagination Controls */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs mt-6">
+                  <span className="text-xs font-medium text-slate-500">
+                    Showing <strong className="text-slate-900">{jobs.length}</strong> of{' '}
+                    <strong className="text-slate-900">{total}</strong> deduplicated live jobs
+                  </span>
+                  {page < totalPages && (
                     <button
                       type="button"
-                      disabled={page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-colors"
+                      disabled={loadingMore}
+                      onClick={() => setPage((p) => p + 1)}
+                      className="w-full sm:w-auto min-h-[44px] px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 rounded-xl shadow-sm transition-all inline-flex items-center justify-center gap-2 touch-manipulation"
                     >
-                      ← Previous
+                      {loadingMore ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          <span>Loading more jobs…</span>
+                        </>
+                      ) : (
+                        <span>Load More Jobs ({Math.min(10, total - jobs.length)} more) →</span>
+                      )}
                     </button>
-                    <span className="text-xs font-medium text-slate-500">
-                      Page <strong className="text-slate-900">{page}</strong> of{' '}
-                      <strong className="text-slate-900">{totalPages}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition-colors"
-                    >
-                      Next →
-                    </button>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {/* Engine Attribution & Open Source Notice */}
-                <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-                  <span className="flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span>Jobs powered by <span className="font-bold text-indigo-600">{BRAND.name}</span> (5.8M+ live tech jobs from Greenhouse, Lever, Workday)</span>
-                  </span>
-                  <span className="text-slate-400">
-                    Direct application links routed to official company career boards
-                  </span>
+                {/* Engine Attribution & Compliance Notice */}
+                <div className="mt-8 pt-4 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 flex-wrap">
+                      <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span>
+                        Live jobs sourced from permitted APIs including{' '}
+                        <a href="https://remoteok.com/" target="_blank" rel="noopener" className="font-bold text-indigo-600 hover:underline">
+                          Remote OK
+                        </a>
+                        , Remotive, The Muse, Arbeitnow &amp; official employer ATS boards.
+                      </span>
+                    </span>
+                    <span className="text-slate-400">
+                      Sorted {sortBy === 'salary_desc' ? 'highest INR salary first' : sortBy === 'salary_asc' ? 'lowest INR salary first' : 'newest first'} · Duplicates removed
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Approximate gross pay, converted at the rate on {exchangeRateMeta?.rateDate || 'latest available date'}. Taxes and living costs differ by country.
+                  </p>
                 </div>
               </div>
             )}
@@ -1695,15 +1891,16 @@ function SearchPageContent() {
 
       {/* 1. Job Alert Subscription Modal */}
       {isAlertModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4 relative">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 border border-slate-200 shadow-xl space-y-4 relative">
             <button
               type="button"
               onClick={() => {
                 setIsAlertModalOpen(false);
                 setAlertSuccessMessage(null);
               }}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 touch-manipulation"
+              aria-label="Close modal"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1806,12 +2003,13 @@ function SearchPageContent() {
 
       {/* 2. Job Report Modal */}
       {reportModalJob && (
-        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4 relative">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 border border-slate-200 shadow-xl space-y-4 relative">
             <button
               type="button"
               onClick={() => setReportModalJob(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 touch-manipulation"
+              aria-label="Close modal"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1886,12 +2084,13 @@ function SearchPageContent() {
 
       {/* 3. Apply with Profile Modal */}
       {confirmModalJob && (
-        <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4 relative">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 border border-slate-200 shadow-xl space-y-4 relative">
             <button
               type="button"
               onClick={() => setConfirmModalJob(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 touch-manipulation"
+              aria-label="Close modal"
             >
               <X className="w-4 h-4" />
             </button>

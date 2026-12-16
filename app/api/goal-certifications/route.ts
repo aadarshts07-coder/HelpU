@@ -6,15 +6,16 @@ import {
 } from '@/lib/supabase';
 import { GoalCertificationRecord } from '@/lib/types';
 import { CERTIFICATION_CATALOG_MAP } from '@/lib/data/certifications-catalog';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function GET(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
+
     const { searchParams } = new URL(req.url);
     const analysisId = searchParams.get('analysis_id') || undefined;
-
-    const cookieHeader = req.headers.get('cookie') || '';
-    const userIdMatch = cookieHeader.match(/helpu_session=([^;]+)/);
-    const userId = userIdMatch && userIdMatch[1] !== 'logged_out' ? userIdMatch[1].trim() : 'usr_demo_101';
 
     // Fetch from Supabase and local store
     const [supaCerts, localCerts] = await Promise.all([
@@ -38,9 +39,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const cookieHeader = req.headers.get('cookie') || '';
-    const userIdMatch = cookieHeader.match(/helpu_session=([^;]+)/);
-    const userId = userIdMatch && userIdMatch[1] !== 'logged_out' ? userIdMatch[1].trim() : 'usr_demo_101';
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
 
     const body = await req.json();
     const {

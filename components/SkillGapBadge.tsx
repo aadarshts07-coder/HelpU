@@ -1,17 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  CheckCircle2, 
-  Sparkles, 
-  AlertCircle, 
-  ChevronRight, 
-  X, 
-  Lightbulb, 
+import {
+  CheckCircle2,
+  Sparkles,
+  AlertCircle,
+  ChevronRight,
+  X,
+  Lightbulb,
   ExternalLink,
   BookOpen
 } from 'lucide-react';
 import Link from 'next/link';
+import { useLockBodyScroll } from '@/lib/useLockBodyScroll';
 
 interface SkillGapBadgeProps {
   score: number;
@@ -31,6 +32,7 @@ export default function SkillGapBadge({
   compact = false,
 }: SkillGapBadgeProps) {
   const [showDrawer, setShowDrawer] = useState(false);
+  useLockBodyScroll(showDrawer);
 
   // Categorize fit tier
   let tierLabel = 'Reach Role';
@@ -52,12 +54,12 @@ export default function SkillGapBadge({
   }
 
   // Derive default skills if none provided
-  const displayMatches = matchReasons && matchReasons.length > 0 
-    ? matchReasons 
+  const displayMatches = matchReasons && matchReasons.length > 0
+    ? matchReasons
     : ['Core tech stack matches candidate profile', 'Seniority & experience level aligned'];
 
-  const displayMissing = missingSkills && missingSkills.length > 0 
-    ? missingSkills 
+  const displayMissing = missingSkills && missingSkills.length > 0
+    ? missingSkills
     : ['Niche domain frameworks', 'Internal cloud infrastructure tools'];
 
   return (
@@ -65,7 +67,7 @@ export default function SkillGapBadge({
       <button
         type="button"
         onClick={() => setShowDrawer(true)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all hover:scale-105 ${tierStyle}`}
+        className={`min-h-[44px] sm:min-h-[30px] inline-flex items-center gap-1.5 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full text-xs font-bold border transition-all hover:scale-105 touch-manipulation ${tierStyle}`}
         title="Click to inspect matching skills & gaps"
       >
         {icon}
@@ -77,9 +79,9 @@ export default function SkillGapBadge({
 
       {/* Slide-over Detail Drawer */}
       {showDrawer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-scaleUp">
-            
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 relative animate-scaleUp max-h-[92dvh] overflow-y-auto">
+
             <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2">
@@ -97,8 +99,10 @@ export default function SkillGapBadge({
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowDrawer(false)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                aria-label="Close skill fit drawer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>

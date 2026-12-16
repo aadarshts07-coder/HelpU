@@ -41,8 +41,10 @@ export function loadAllJobsFromStore(): StoredJob[] {
   try {
     if (fs.existsSync(JOBS_STORAGE_FILE)) {
       const raw = fs.readFileSync(JOBS_STORAGE_FILE, 'utf8');
-      inMemoryJobsCache = JSON.parse(raw);
-      return inMemoryJobsCache || [];
+      const parsed: StoredJob[] = JSON.parse(raw) || [];
+      // Exclude seeded fixture entries so search returns only real ingested postings
+      inMemoryJobsCache = parsed.filter((j) => j && typeof j.id === 'string' && !j.id.startsWith('pipe_job_'));
+      return inMemoryJobsCache;
     }
   } catch (err) {
     console.error('Failed to read jobs-index.json', err);

@@ -16,6 +16,8 @@ import {
   UserCheck
 } from 'lucide-react';
 import { ApplicationRecord } from '@/lib/types';
+import { useLockBodyScroll } from '@/lib/useLockBodyScroll';
+import JobSalaryDisplay from '@/components/JobSalaryDisplay';
 
 interface ApplicationReviewModalProps {
   isOpen: boolean;
@@ -34,6 +36,8 @@ export default function ApplicationReviewModal({
 }: ApplicationReviewModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'resume' | 'coverletter'>('overview');
+
+  useLockBodyScroll(isOpen);
 
   if (!isOpen || !application) return null;
 
@@ -58,8 +62,8 @@ export default function ApplicationReviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp max-h-[92dvh] flex flex-col">
         
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
@@ -88,11 +92,20 @@ export default function ApplicationReviewModal({
                 {application.portal}
               </span>
             </div>
+            <div className="mt-2">
+              <JobSalaryDisplay
+                salaryInr={application.salaryInr}
+                rawSalary={application.salary}
+                variant="detail"
+              />
+            </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            aria-label="Close review modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>

@@ -104,9 +104,13 @@ export async function saveGoalAnalysisToSupabase(record: GoalAnalysisRecord): Pr
 }
 
 /**
- * Update completed steps for a specific goal analysis in Supabase.
+ * Update completed steps for a specific goal analysis in Supabase (scoped by user_id).
  */
-export async function updateSupabaseCompletedSteps(id: string, completedSteps: string[]): Promise<boolean> {
+export async function updateSupabaseCompletedSteps(
+  id: string,
+  userId: string,
+  completedSteps: string[]
+): Promise<boolean> {
   const client = getSupabase();
   if (!client) return false;
 
@@ -114,7 +118,8 @@ export async function updateSupabaseCompletedSteps(id: string, completedSteps: s
     const { error } = await client
       .from('goal_analyses')
       .update({ completed_steps: completedSteps })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('user_id', userId);
 
     if (error) {
       console.warn('[Supabase] updateCompletedSteps error:', error.message);

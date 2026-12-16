@@ -53,15 +53,18 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     return;
   }
 
+  const userId = profile.id;
+  if (!userId) return;
+
   isPipelineActive = true;
 
   try {
-    const settings = await db.getSettings();
+    const settings = await db.getSettings(userId);
 
     // 0. Master Switch Check
     if (settings.isPaused) {
       console.log('[Pipeline Engine] Automation Active switch is OFF (Paused). Halting pipeline.');
-      await db.updatePipelineStatus({
+      await db.updatePipelineStatus(userId, {
         isRunning: false,
         currentStep: 'paused',
         stepProgress: 0,
@@ -72,7 +75,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     }
 
     console.log(`[Pipeline Engine] Starting automated pipeline for profile: ${profile.name}...`);
-    await db.updatePipelineStatus({
+    await db.updatePipelineStatus(userId, {
       isRunning: true,
       currentStep: 'generating_resume',
       stepProgress: 10,
@@ -93,7 +96,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     });
 
     // Determine version (v1, v2, v3...)
-    const existingVersions = await db.getResumeVersions();
+    const existingVersions = await db.getResumeVersions(userId);
     const versionNumber = existingVersions.length + 1;
     const versionLabel = `v${versionNumber}`;
 
@@ -114,16 +117,16 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
       createdAt: new Date().toISOString(),
       targetRole: primaryRole,
     };
-    await db.saveResumeVersion(resumeRecord);
+    await db.saveResumeVersion(userId, resumeRecord);
 
-    await db.addNotification({
+    await db.addNotification(userId, {
       title: `Resume Version ${versionLabel} Generated`,
       message: `Created ATS-optimized resume version ${versionLabel} keyword-matched for ${profile.targetJobTitles.join(', ')}.`,
       type: 'success',
       actionUrl: '/resume',
     });
 
-    await db.updatePipelineStatus({
+    await db.updatePipelineStatus(userId, {
       currentStep: 'searching_jobs',
       stepProgress: 35,
       resumeVersionLabel: versionLabel,
@@ -141,7 +144,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     });
 
     // Deduplicate against already applied jobs or existing applications in DB
-    const existingApplications = await db.getApplications();
+    const existingApplications = await db.getApplications(userId);
     const existingAppKeys = new Set(
       existingApplications.map(a => `${a.company.toLowerCase()}|${a.jobTitle.toLowerCase()}`)
     );
@@ -177,7 +180,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
 
     console.log(`[Pipeline Step 2] ${qualifyingJobs.length} jobs qualified with score >= ${threshold}.`);
 
-    await db.addNotification({
+    await db.addNotification(userId, {
       title: `${qualifyingJobs.length} Qualifying Job Matches Found`,
       message: `Discovered ${qualifyingJobs.length} opportunities matching your criteria above the ${threshold}% threshold.`,
       type: 'info',
@@ -185,7 +188,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     });
 
     if (qualifyingJobs.length === 0) {
-      await db.updatePipelineStatus({
+      await db.updatePipelineStatus(userId, {
         isRunning: false,
         currentStep: 'completed',
         stepProgress: 100,
@@ -200,7 +203,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     // ----------------------------------------------------
     // STEP 3: Automated Application via Playwright
     // ----------------------------------------------------
-    await db.updatePipelineStatus({
+    await db.updatePipelineStatus(userId, {
       currentStep: 'applying',
       stepProgress: 60,
       jobsFoundCount: qualifyingJobs.length,
@@ -219,7 +222,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
       // Check daily rate limit
       if (dailyAppliedCount >= settings.dailyApplicationLimit) {
         console.warn(`[Pipeline Step 3] Daily application limit (${settings.dailyApplicationLimit}) reached. Stopping run.`);
-        await db.addNotification({
+        await db.addNotification(userId, {
           title: 'Daily Application Limit Reached',
           message: `Reached your limit of ${settings.dailyApplicationLimit} applications for today. Remaining jobs saved in tracker.`,
           type: 'warning',
@@ -229,7 +232,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
       }
 
       const progressPct = 60 + Math.round(((i + 1) / qualifyingJobs.length) * 35);
-      await db.updatePipelineStatus({
+      await db.updatePipelineStatus(userId, {
         stepProgress: progressPct,
         message: `Processing application ${i + 1}/${qualifyingJobs.length}: ${job.title} at ${job.company}...`,
       });
@@ -239,7 +242,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
       const execution = await executePlaywrightApplication(job, profile, settings);
 
       const appId = `app_${Date.now()}_${i + 1}`;
-      const record = await db.saveApplication({
+      const record = await db.saveApplication(userId, {
         id: appId,
         jobId: job.id,
         jobTitle: job.title,
@@ -263,7 +266,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
       if (execution.status === 'Applied') {
         dailyAppliedCount++;
         appliedInThisRun++;
-        await db.addNotification({
+        await db.addNotification(userId, {
           title: `Application Submitted: ${job.company}`,
           message: `Successfully submitted tailored application for ${job.title} at ${job.company}.`,
           type: 'success',
@@ -272,7 +275,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
         });
       } else if (execution.status === 'Pending review') {
         appliedInThisRun++;
-        await db.addNotification({
+        await db.addNotification(userId, {
           title: `Action: Review Ready for ${job.company}`,
           message: `Application for ${job.title} at ${job.company} filled with tailored resume. Awaiting your 1-click approval.`,
           type: 'info',
@@ -280,7 +283,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
           jobId: job.id,
         });
       } else if (execution.status === 'Needs manual action') {
-        await db.addNotification({
+        await db.addNotification(userId, {
           title: `Attention Required: ${job.company}`,
           message: execution.statusReason || `Obstacle detected while applying to ${job.company}. Click to view screenshot and resolve.`,
           type: 'warning',
@@ -312,7 +315,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     // STEP 4: Completion Telemetry & Notifications
     // ----------------------------------------------------
     console.log(`[Pipeline Engine] Pipeline finished successfully. Applied/queued: ${appliedInThisRun}.`);
-    await db.updatePipelineStatus({
+    await db.updatePipelineStatus(userId, {
       isRunning: false,
       currentStep: 'completed',
       stepProgress: 100,
@@ -325,7 +328,7 @@ export async function runPipeline(profile: UserProfile): Promise<void> {
     });
   } catch (err: any) {
     console.error('[Pipeline Engine] Pipeline encountered unhandled error:', err);
-    await db.updatePipelineStatus({
+    await db.updatePipelineStatus(userId, {
       isRunning: false,
       currentStep: 'error',
       stepProgress: 0,

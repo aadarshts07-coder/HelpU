@@ -4,42 +4,62 @@ import { greenhouseAdapter } from './adapters/greenhouse';
 import { smartrecruitersAdapter } from './adapters/smartrecruiters';
 import { remotiveAdapter } from './adapters/remotive';
 import { adzunaAdapter } from './adapters/adzuna';
+import {
+  remoteokAdapter,
+  ycHackerNewsAdapter,
+  themuseAdapter,
+  arbeitnowAdapter,
+  jsearchAdapter,
+} from './adapters/publicFeeds';
 import { resolveCanonicalLocation } from './geocoder';
 import { validateJobQuality } from './quality';
 import { deduplicateJobs } from './deduplicator';
 import { logZeroResultSearch } from './zero-results';
 
 export const REGISTERED_SOURCE_ADAPTERS: SourceAdapter[] = [
+  remoteokAdapter,
+  ycHackerNewsAdapter,
+  remotiveAdapter,
+  themuseAdapter,
+  arbeitnowAdapter,
   greenhouseAdapter,
   smartrecruitersAdapter,
-  remotiveAdapter,
   adzunaAdapter,
+  jsearchAdapter,
 ];
 
 // In-memory query cache (15 minutes)
-const aggregationCache = new Map<string, { jobs: NormalizedJob[]; timestamp: number }>();
+const aggregationCache = new Map<
+  string,
+  { jobs: NormalizedJob[]; sourceStats: Record<string, number>; sourceErrors: Record<string, string>; timestamp: number }
+>();
 const CACHE_TTL = 15 * 60 * 1000;
 
 export async function aggregateJobsFromAllSources(params: SourceSearchParams): Promise<{
   jobs: NormalizedJob[];
   sourceStats: Record<string, number>;
+  sourceErrors: Record<string, string>;
 }> {
   const cacheKey = JSON.stringify(params);
   const cached = aggregationCache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     return {
       jobs: cached.jobs,
-      sourceStats: {},
+      sourceStats: cached.sourceStats,
+      sourceErrors: cached.sourceErrors,
     };
   }
 
-  // 1. Run all eligible adapters concurrently
+  // 1. Run all eligible adapters concurrently with failure isolation
+  const sourceErrors: Record<string, string> = {};
   const adapterPromises = REGISTERED_SOURCE_ADAPTERS.map(async (adapter) => {
     try {
       const jobs = await adapter.fetchJobs(params);
       return { adapterId: adapter.id, jobs };
-    } catch (err) {
-      console.warn(`Adapter ${adapter.id} failed:`, err);
+    } catch (err: any) {
+      const message = err?.message || 'Source request timed out or failed';
+      console.warn(`Adapter ${adapter.id} failed:`, message);
+      sourceErrors[adapter.id] = message;
       return { adapterId: adapter.id, jobs: [] };
     }
   });
@@ -95,11 +115,14 @@ export async function aggregateJobsFromAllSources(params: SourceSearchParams): P
   // Cache results
   aggregationCache.set(cacheKey, {
     jobs: deduplicated,
+    sourceStats,
+    sourceErrors,
     timestamp: Date.now(),
   });
 
   return {
     jobs: deduplicated,
     sourceStats,
+    sourceErrors,
   };
 }

@@ -6,6 +6,8 @@ import { resolveCanonicalLocation } from '@/lib/pipeline/geocoder';
 import { aggregateJobsFromAllSources } from '@/lib/pipeline/aggregator';
 import { getEmployerDirectJobs } from '@/app/api/jobs/direct/route';
 import { loadAllJobsFromStore } from '@/lib/pipeline/store';
+import { getDailyExchangeRates } from '@/lib/exchangeRates';
+import { convertSalaryToInr, NormalizedSalaryInfo } from '@/lib/currency';
 
 export interface NormalizedJob {
   id: string;
@@ -20,10 +22,40 @@ export interface NormalizedJob {
   distance_km?: number;
   work_mode: 'remote' | 'hybrid' | 'onsite';
   type: 'job' | 'internship';
+  job_type?: 'fulltime' | 'parttime' | 'contract' | 'internship';
   salary_or_stipend: string;
+  salary_currency?: string;
+  salary_min?: number;
+  salary_max?: number;
+  salary_period?: string;
+  salary_inr?: NormalizedSalaryInfo;
   posted_at: string;
-  source: 'freehire' | 'FreeHire' | 'Cisco' | 'Red Hat' | 'Bosch' | 'Pricol' | 'LinkedIn' | 'Indeed' | 'Naukri' | 'Greenhouse' | 'Lever' | 'Direct Career Page';
+  source:
+    | 'freehire'
+    | 'FreeHire'
+    | 'Cisco'
+    | 'Red Hat'
+    | 'Bosch'
+    | 'Pricol'
+    | 'LinkedIn'
+    | 'Indeed'
+    | 'Glassdoor'
+    | 'Wellfound'
+    | 'Y Combinator'
+    | 'Remote OK'
+    | 'Jobcase'
+    | 'Remotive'
+    | 'Arbeitnow'
+    | 'The Muse'
+    | 'SmartRecruiters'
+    | 'Adzuna'
+    | 'Naukri'
+    | 'Greenhouse'
+    | 'Lever'
+    | 'Direct Career Page';
   url: string;
+  requires_follow_attribution?: boolean;
+  tags?: string[];
   description: string;
   requirements: string[];
   experience_level: 'Intern' | 'Entry' | 'Mid' | 'Senior';
@@ -31,256 +63,6 @@ export interface NormalizedJob {
   duration?: string;
   requires_manual_login?: boolean;
 }
-
-// Curated baseline database spanning major tech hubs and platforms
-const GENERAL_JOB_DATABASE: NormalizedJob[] = [
-  {
-    id: 'gen_job_001',
-    title: 'Senior Full Stack Engineer',
-    company: 'Vercel',
-    location: 'Remote (US/Global)',
-    work_mode: 'remote',
-    type: 'job',
-    salary_or_stipend: '$165,000 - $215,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-    source: 'Direct Career Page',
-    url: 'https://vercel.com/careers',
-    description: 'Lead the architecture of next-generation developer tooling, frontend edge networks, and serverless runtime platforms. Work with Next.js, React Server Components, TypeScript, and high-concurrency microservices.',
-    requirements: ['5+ years full-stack TypeScript/Node.js experience', 'Deep knowledge of React Server Components and Next.js', 'Experience with cloud infrastructure and edge computing'],
-    experience_level: 'Senior',
-  },
-  {
-    id: 'gen_job_002',
-    title: 'Software Engineer Intern — Summer 2026',
-    company: 'Google',
-    location: 'Mountain View, CA / Remote',
-    work_mode: 'hybrid',
-    type: 'internship',
-    salary_or_stipend: '$55 - $65 / hr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-    source: 'LinkedIn',
-    url: 'https://careers.google.com/jobs',
-    description: 'Join Google for an immersive 12-week software engineering internship. Work on high-impact systems spanning Search, Cloud, Android, or YouTube. Collaborate with senior mentors on distributed systems.',
-    requirements: ['Currently pursuing a BS/MS/PhD in Computer Science or related STEM field', 'Proficiency in Python, Java, C++, or Go', 'Solid understanding of data structures and algorithms'],
-    experience_level: 'Intern',
-    is_paid: true,
-    duration: '12 weeks (3 months)',
-  },
-  {
-    id: 'gen_job_003',
-    title: 'Frontend Developer (React / TypeScript)',
-    company: 'Shopify',
-    location: 'Remote',
-    work_mode: 'remote',
-    type: 'job',
-    salary_or_stipend: '$135,000 - $175,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 36).toISOString(),
-    source: 'Indeed',
-    url: 'https://www.shopify.com/careers',
-    description: 'Empower over 1.7 million merchants worldwide by crafting lightning-fast, accessible merchant dashboards and storefront checkout experiences using React, TypeScript, GraphQL, and Tailwind CSS.',
-    requirements: ['3+ years modern frontend development with React & TypeScript', 'Track record of building responsive, accessible web interfaces', 'Familiarity with GraphQL and state management'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_004',
-    title: 'Machine Learning & AI Intern',
-    company: 'Anthropic',
-    location: 'San Francisco, CA / Remote',
-    work_mode: 'remote',
-    type: 'internship',
-    salary_or_stipend: '$60 - $75 / hr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
-    source: 'Greenhouse',
-    url: 'https://www.anthropic.com/careers',
-    description: 'Participate in cutting-edge AI safety research and model development. Work alongside frontier researchers evaluating large language model capabilities, interpretability, and fine-tuning pipelines.',
-    requirements: ['Strong programming skills in Python and PyTorch', 'Familiarity with transformer architectures and LLM training dynamics', 'Curiosity and passion for AI safety and alignment'],
-    experience_level: 'Intern',
-    is_paid: true,
-    duration: '14 weeks (3.5 months)',
-  },
-  {
-    id: 'gen_job_005',
-    title: 'Backend Platform Engineer',
-    company: 'Stripe',
-    location: 'Seattle, WA (Hybrid)',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '$170,000 - $220,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
-    source: 'Direct Career Page',
-    url: 'https://stripe.com/jobs',
-    description: 'Architect mission-critical financial APIs handling hundreds of billions of dollars annually. Build fault-tolerant distributed ledger pipelines and high-availability database infrastructure.',
-    requirements: ['4+ years backend systems engineering in Ruby, Go, Java, or Node.js', 'Experience with distributed transactions, idempotency, and SQL databases', 'Strong focus on system reliability and low latency'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_006',
-    title: 'Frontend Engineering Intern',
-    company: 'Figma',
-    location: 'San Francisco, CA (Hybrid)',
-    work_mode: 'hybrid',
-    type: 'internship',
-    salary_or_stipend: '$52 - $62 / hr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 52).toISOString(),
-    source: 'Lever',
-    url: 'https://www.figma.com/careers',
-    description: 'Work with the Figma canvas engineering team to push the boundaries of browser rendering, WebAssembly, and collaborative real-time web applications.',
-    requirements: ['Pursuing degree in Computer Science, HCI, or equivalent', 'Proficiency in JavaScript/TypeScript and canvas/WebGL APIs', 'Strong eye for user interaction and design'],
-    experience_level: 'Intern',
-    is_paid: true,
-    duration: '12 weeks (3 months)',
-  },
-  {
-    id: 'gen_job_007',
-    title: 'Lead Full Stack Engineer',
-    company: 'Razorpay',
-    location: 'Bengaluru, Karnataka, India (Hybrid)',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '₹38,00,000 - ₹55,00,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(),
-    source: 'Naukri',
-    url: 'https://razorpay.com/jobs',
-    description: 'Build India’s fastest-growing fintech infrastructure. Lead a squad of engineers developing instant payment settlement engines, banking integrations, and developer SDKs.',
-    requirements: ['5+ years developing large scale distributed applications', 'Expertise in Node.js, Go, React, and MySQL/PostgreSQL', 'Proven team mentorship and architecture skills'],
-    experience_level: 'Senior',
-  },
-  {
-    id: 'gen_job_008',
-    title: 'Cloud DevOps & Site Reliability Engineer',
-    company: 'Databricks',
-    location: 'Remote (US/Canada)',
-    work_mode: 'remote',
-    type: 'job',
-    salary_or_stipend: '$160,000 - $205,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 60).toISOString(),
-    source: 'LinkedIn',
-    url: 'https://careers.databricks.com',
-    description: 'Manage petabyte-scale Kubernetes clusters running Apache Spark and AI model workloads. Build automated Terraform infrastructure and resilient CI/CD pipelines across AWS, Azure, and GCP.',
-    requirements: ['Experience managing Kubernetes in high-scale production', 'Infrastructure as Code proficiency with Terraform', 'Strong scripting skills in Python, Go, or Bash'],
-    experience_level: 'Senior',
-  },
-  {
-    id: 'gen_job_009',
-    title: 'Embedded Automotive Software Engineer',
-    company: 'Bosch Global Software',
-    location: 'Coimbatore, Tamil Nadu, India',
-    work_mode: 'onsite',
-    type: 'job',
-    salary_or_stipend: '₹14,00,000 - ₹22,00,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 15).toISOString(),
-    source: 'Bosch',
-    url: 'https://careers.smartrecruiters.com/BoschGroup',
-    description: 'Develop AUTOSAR compliant embedded software for next-generation electric mobility and body control units. Work with hardware-in-the-loop (HIL) simulators, CAN/LIN protocols, and safety-critical RTOS.',
-    requirements: ['3+ years in Embedded C/C++ development for automotive microcontrollers', 'Hands-on experience with AUTOSAR stack and CANoe/CANalyzer', 'Knowledge of ISO 26262 functional safety'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_010',
-    title: 'IoT Telematics Firmware Engineer',
-    company: 'Pricol Limited',
-    location: 'Coimbatore, Tamil Nadu, India',
-    work_mode: 'onsite',
-    type: 'job',
-    salary_or_stipend: '₹10,00,000 - ₹16,00,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
-    source: 'Pricol',
-    url: 'https://pricol.com/careers',
-    description: 'Engineer connected vehicle telematics control units (TCUs) and digital clusters. Integrate GPS, cellular IoT (4G/LTE-M), and BLE protocols for commercial two-wheelers and passenger vehicles.',
-    requirements: ['2+ years firmware design on ARM Cortex-M or ESP32 platforms', 'Proficiency in MQTT, CoAP, and secure firmware-over-the-air (FOTA) updates', 'Strong debugging skills with oscilloscopes and logic analyzers'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_011',
-    title: 'Senior Frontend Engineer (React / TypeScript)',
-    company: 'Zoho Corporation',
-    location: 'Chennai, Tamil Nadu, India',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '₹22,00,000 - ₹34,00,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString(),
-    source: 'Naukri',
-    url: 'https://zoho.com/careers',
-    description: 'Build enterprise-grade collaboration applications used by over 100 million users. Optimize virtualized lists, WebSocket state synchronization, and accessible keyboard navigation in React.',
-    requirements: ['4+ years engineering complex Single Page Applications', 'Mastery of modern JavaScript/TypeScript and web performance metrics', 'Experience mentoring junior frontend developers'],
-    experience_level: 'Senior',
-  },
-  {
-    id: 'gen_job_012',
-    title: 'Cloud Infrastructure & Kubernetes Engineer',
-    company: 'Cisco Systems',
-    location: 'San Jose, CA (United States)',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '$155,000 - $195,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 40).toISOString(),
-    source: 'Cisco',
-    url: 'https://jobs.cisco.com',
-    description: 'Architect multi-cloud networking fabrics and cloud-native container platforms for ThousandEyes and Cisco DNA Spaces. Deploy microservices across AWS, GCP, and bare-metal Kubernetes.',
-    requirements: ['3+ years in cloud infrastructure, Docker, and Kubernetes orchestration', 'Strong scripting skills in Go or Python', 'Experience with Terraform and CI/CD pipelines'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_013',
-    title: 'Distributed Systems Platform Engineer',
-    company: 'Bloomberg',
-    location: 'New York, NY (United States)',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '$175,000 - $230,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 14).toISOString(),
-    source: 'LinkedIn',
-    url: 'https://careers.bloomberg.com',
-    description: 'Design ultra-low-latency real-time market data streaming engines. Handle hundreds of billions of financial ticks daily with microsecond consistency using modern C++ and Kafka.',
-    requirements: ['4+ years building high-throughput distributed systems in C++ or Java', 'Deep understanding of TCP/IP networking, memory models, and cache coherency', 'BS or MS in Computer Science'],
-    experience_level: 'Senior',
-  },
-  {
-    id: 'gen_job_014',
-    title: 'Full Stack Product Engineer',
-    company: 'Monzo Bank',
-    location: 'London, England, United Kingdom',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: '£85,000 - £115,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 28).toISOString(),
-    source: 'Direct Career Page',
-    url: 'https://monzo.com/careers',
-    description: 'Build user-delighting banking experiences for millions of Monzo customers. Work across Go microservices running on Kubernetes and cross-platform frontend interfaces.',
-    requirements: ['Experience with Go, backend microservices, and React/React Native', 'Passion for consumer product design and financial accessibility', 'Strong collaborative communication'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_015',
-    title: 'Software Development Engineer',
-    company: 'Amazon',
-    location: 'Toronto, Ontario, Canada',
-    work_mode: 'hybrid',
-    type: 'job',
-    salary_or_stipend: 'CA$130,000 - CA$170,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 44).toISOString(),
-    source: 'Indeed',
-    url: 'https://amazon.jobs',
-    description: 'Build tier-1 fulfillment routing algorithms and customer order orchestration pipelines powering Amazon.ca and Prime delivery networks in Canada.',
-    requirements: ['3+ years professional software development experience in Java, C++, or Python', 'Experience with AWS services (DynamoDB, SQS, Lambda, ECS)', 'Strong problem-solving and algorithmic skills'],
-    experience_level: 'Mid',
-  },
-  {
-    id: 'gen_job_016',
-    title: 'AI Solutions Engineer',
-    company: 'Grab',
-    location: 'Singapore',
-    work_mode: 'onsite',
-    type: 'job',
-    salary_or_stipend: 'SG$95,000 - SG$135,000 / yr',
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
-    source: 'Direct Career Page',
-    url: 'https://grab.careers',
-    description: 'Develop intelligent dispatch and geospatial routing systems serving over 180 million Southeast Asian users. Deploy machine learning models on high-concurrency microservice architectures.',
-    requirements: ['2+ years experience in Python, Go, and production ML pipelines', 'Solid foundation in algorithms, geospatial data, and distributed caching', 'Bachelor degree in Computer Science or related'],
-    experience_level: 'Mid',
-  },
-];
 
 // In-memory query cache (15 minutes)
 const globalSearchCache = new Map<string, { data: any; expiresAt: number }>();
@@ -292,6 +74,7 @@ export async function GET(req: Request) {
 
     const q = (searchParams.get('q') || '').trim();
     const type = (searchParams.get('type') || 'all').toLowerCase();
+    const jobType = (searchParams.get('job_type') || 'all').toLowerCase();
     const location = (searchParams.get('location') || '').toLowerCase().trim();
     
     // Cascading Location parameters
@@ -318,13 +101,16 @@ export async function GET(req: Request) {
     const source = (searchParams.get('source') || 'all').toLowerCase().trim();
     const paid = (searchParams.get('paid') || 'all').toLowerCase();
     const duration = (searchParams.get('duration') || '').toLowerCase();
-    const sort = (searchParams.get('sort') || 'relevant').toLowerCase();
+    const minSalaryLpaRaw = searchParams.get('min_salary_lpa');
+    const minSalaryLpa = minSalaryLpaRaw ? Math.max(0, parseFloat(minSalaryLpaRaw)) : 0;
+    const sort = (searchParams.get('sort') || 'newest').toLowerCase();
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
     const limit = Math.max(1, parseInt(searchParams.get('limit') || '10', 10));
 
     const cacheKey = JSON.stringify({
       q,
       type,
+      jobType,
       location,
       countries,
       states,
@@ -339,6 +125,7 @@ export async function GET(req: Request) {
       source,
       paid,
       duration,
+      minSalaryLpa,
       sort,
       page,
       limit,
@@ -351,8 +138,9 @@ export async function GET(req: Request) {
 
     let allResults: NormalizedJob[] = [];
     let portalErrors: Record<string, string> = {};
+    let aggregatorStats: Record<string, number> = {};
 
-    // 1. Fetch from Portal Registry or Aggregator
+    // 1. Fetch from Portal Registry or Multi-Source Live Aggregator
     if (PORTAL_REGISTRY[source]) {
       const { jobs, errors } = await fetchFromRegisteredPortals(source, {
         query: q,
@@ -368,101 +156,48 @@ export async function GET(req: Request) {
       allResults = jobs;
       portalErrors = errors;
     } else {
-      // "All Portals" or generic aggregator: Fetch in parallel from company portals + baseline listings
-      const { jobs: companyJobs, errors } = await fetchFromRegisteredPortals('all', {
-        query: q,
-        location,
-        countries,
-        workMode: mode,
-        experienceLevel: level,
-        datePosted: posted,
-        type: type as any,
-        page,
-        limit,
-      });
+      // "All Portals": Fetch in parallel from official company portals + live public feeds (zero fake data)
+      const [portalRes, aggRes] = await Promise.all([
+        fetchFromRegisteredPortals('all', {
+          query: q,
+          location,
+          countries,
+          workMode: mode,
+          experienceLevel: level,
+          datePosted: posted,
+          type: type as any,
+          page,
+          limit,
+        }),
+        aggregateJobsFromAllSources({
+          query: q,
+          country: countries[0] || (location.length === 2 ? location : undefined),
+          state: states[0],
+          city: cities[0] || (location.length > 2 ? location : undefined),
+          workMode: mode as any,
+          limit: 60,
+          page,
+        }),
+      ]);
 
-      portalErrors = errors;
+      portalErrors = { ...portalRes.errors, ...aggRes.sourceErrors };
+      aggregatorStats = aggRes.sourceStats;
 
-      // Filter baseline database
-      let baselineFiltered = [...GENERAL_JOB_DATABASE];
-
-      if (source !== 'all') {
-        baselineFiltered = baselineFiltered.filter((job) =>
-          job.source.toLowerCase().includes(source)
-        );
-      }
-
-      if (q) {
-        const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-        baselineFiltered = baselineFiltered.filter((job) => {
-          const text = `${job.title} ${job.company} ${job.location} ${job.description} ${job.requirements.join(' ')}`.toLowerCase();
-          return tokens.every((token) => text.includes(token));
-        });
-      }
-
-      if (type !== 'all') {
-        if (type === 'internship' || type === 'internships') {
-          baselineFiltered = baselineFiltered.filter((job) => job.type === 'internship');
-        } else if (type === 'job' || type === 'jobs') {
-          baselineFiltered = baselineFiltered.filter((job) => job.type === 'job');
-        }
-      }
-
-      if (location) {
-        if (location === 'remote') {
-          baselineFiltered = baselineFiltered.filter(
-            (job) => job.work_mode === 'remote' || job.location.toLowerCase().includes('remote')
-          );
-        } else {
-          baselineFiltered = baselineFiltered.filter((job) => job.location.toLowerCase().includes(location));
-        }
-      }
-
-      if (mode !== 'all') {
-        baselineFiltered = baselineFiltered.filter((job) => job.work_mode === mode);
-      }
-
-      if (level !== 'all') {
-        baselineFiltered = baselineFiltered.filter((job) => job.experience_level.toLowerCase() === level);
-      }
-
-      if (posted !== 'all') {
-        const now = Date.now();
-        const cutoffMap: Record<string, number> = {
-          '24h': 24 * 60 * 60 * 1000,
-          '7d': 7 * 24 * 60 * 60 * 1000,
-          '30d': 30 * 24 * 60 * 60 * 1000,
-        };
-        const cutoff = cutoffMap[posted];
-        if (cutoff) {
-          baselineFiltered = baselineFiltered.filter((job) => {
-            const jobTime = new Date(job.posted_at).getTime();
-            return now - jobTime <= cutoff;
-          });
-        }
-      }
-
-      // Ingest from multi-source aggregator (ATS boards, Remotive, regional feeds)
-      const { jobs: multiSourceJobs } = await aggregateJobsFromAllSources({
-        query: q,
-        country: countries[0] || (location.length === 2 ? location : undefined),
-        state: states[0],
-        city: cities[0] || (location.length > 2 ? location : undefined),
-        workMode: mode as any,
-        limit: 50,
-      });
-
-      // Ingest from employer direct postings & local feeds
+      // Employer direct postings & real ingested pipeline jobs
       const employerDirectJobs = getEmployerDirectJobs();
-
-      // Ingest all verified jobs collected across countries, states, and cities
       const storedPipelineJobs = loadAllJobsFromStore();
 
-      // Combine direct company results with baseline results, multi-source pipelines, and stored global jobs
-      allResults = [...companyJobs, ...baselineFiltered, ...multiSourceJobs, ...employerDirectJobs, ...storedPipelineJobs];
+      allResults = [
+        ...aggRes.jobs,
+        ...portalRes.jobs,
+        ...employerDirectJobs,
+        ...storedPipelineJobs,
+      ];
     }
 
-    // 2. Location Normalization & Deduplication
+    const fxRates = await getDailyExchangeRates();
+
+    // 2. Location Normalization, Salary Conversion & Deduplication
     const seen = new Set<string>();
     const deduplicatedAndEnriched: NormalizedJob[] = [];
 
@@ -485,8 +220,20 @@ export async function GET(req: Request) {
         distance_km = calculateDistanceKm(userLat, userLng, latitude, longitude);
       }
 
+      const salary_inr = convertSalaryToInr(
+        {
+          raw: job.salary_or_stipend,
+          min: job.salary_min,
+          max: job.salary_max,
+          currency: job.salary_currency,
+          period: job.salary_period,
+        },
+        fxRates
+      );
+
       deduplicatedAndEnriched.push({
         ...job,
+        salary_inr,
         country: detectedCountry || undefined,
         state: detectedState || undefined,
         city: detectedCity,
@@ -528,13 +275,28 @@ export async function GET(req: Request) {
       });
     }
 
-    // B. Job vs Internship Filter
+    // B. Job vs Internship & Detailed Job Type Filter
     if (type !== 'all') {
       if (type === 'internship' || type === 'internships') {
         filteredList = filteredList.filter((job) => job.type === 'internship');
       } else if (type === 'job' || type === 'jobs') {
         filteredList = filteredList.filter((job) => job.type === 'job');
       }
+    }
+
+    if (jobType !== 'all') {
+      filteredList = filteredList.filter((job) => {
+        const inferred =
+          job.job_type ||
+          (job.type === 'internship'
+            ? 'internship'
+            : /\b(part[-\s]?time)\b/i.test(job.title + ' ' + job.description)
+            ? 'parttime'
+            : /\b(contract|freelance|contractor)\b/i.test(job.title + ' ' + job.description)
+            ? 'contract'
+            : 'fulltime');
+        return inferred === jobType;
+      });
     }
 
     // C. Work Mode (Remote / Hybrid / On-site)
@@ -572,8 +334,9 @@ export async function GET(req: Request) {
 
     // F. Source Portal Filter
     if (source !== 'all') {
+      const normalizedSource = source.replace(/[\s_-]+/g, '').toLowerCase();
       filteredList = filteredList.filter((job) =>
-        (job.source || '').toLowerCase().includes(source.toLowerCase())
+        (job.source || '').replace(/[\s_-]+/g, '').toLowerCase().includes(normalizedSource)
       );
     }
 
@@ -697,6 +460,15 @@ export async function GET(req: Request) {
       filteredList = filteredList.filter((j) => j.duration && j.duration.toLowerCase().includes(duration));
     }
 
+    // 4b. Minimum Yearly INR Salary Filter (LPA)
+    if (minSalaryLpa > 0) {
+      const minAnnualInr = minSalaryLpa * 100000;
+      filteredList = filteredList.filter((j) => {
+        const val = j.salary_inr?.annualMaxInr ?? j.salary_inr?.annualMinInr;
+        return typeof val === 'number' && val >= minAnnualInr;
+      });
+    }
+
     // 5. Compute Facets for active counts in filters
     const facets = {
       countries: {} as Record<string, number>,
@@ -734,7 +506,19 @@ export async function GET(req: Request) {
     }
 
     // 6. Sort results
-    if (sort === 'nearest' && userLat !== null && userLng !== null) {
+    if (sort === 'salary_desc') {
+      filteredList.sort((a, b) => {
+        const salA = a.salary_inr?.annualMaxInr ?? a.salary_inr?.annualMinInr ?? -1;
+        const salB = b.salary_inr?.annualMaxInr ?? b.salary_inr?.annualMinInr ?? -1;
+        return salB - salA;
+      });
+    } else if (sort === 'salary_asc') {
+      filteredList.sort((a, b) => {
+        const salA = a.salary_inr?.annualMinInr ?? a.salary_inr?.annualMaxInr ?? Number.MAX_SAFE_INTEGER;
+        const salB = b.salary_inr?.annualMinInr ?? b.salary_inr?.annualMaxInr ?? Number.MAX_SAFE_INTEGER;
+        return salA - salB;
+      });
+    } else if (sort === 'nearest' && userLat !== null && userLng !== null) {
       filteredList.sort((a, b) => {
         const distA = a.distance_km ?? 999999;
         const distB = b.distance_km ?? 999999;
@@ -875,6 +659,13 @@ export async function GET(req: Request) {
       }
     }
 
+    const hasJSearch = Boolean(process.env.RAPIDAPI_KEY);
+    const boardCounts: Record<string, number> = {};
+    for (const job of deduplicatedAndEnriched) {
+      const sKey = (job.source || '').replace(/\s+/g, '').toLowerCase();
+      boardCounts[sKey] = (boardCounts[sKey] || 0) + 1;
+    }
+
     const responsePayload = {
       jobs: paginated,
       total,
@@ -885,6 +676,23 @@ export async function GET(req: Request) {
       fallbackJobs: fallbackJobs.length > 0 ? fallbackJobs : undefined,
       fallbackInfo,
       portalWarnings: Object.keys(portalErrors).length > 0 ? portalErrors : undefined,
+      sourceStats: aggregatorStats,
+      exchangeRateMeta: fxRates
+        ? {
+            rateDate: fxRates.rateDate,
+            isFallback: fxRates.isFallback,
+            source: fxRates.source,
+          }
+        : null,
+      sevenBoardsStatus: {
+        remoteok: { live: true, count: boardCounts['remoteok'] || 0, mode: 'live_api' },
+        yc: { live: true, count: boardCounts['ycombinator'] || 0, mode: 'live_api' },
+        linkedin: { live: hasJSearch, count: boardCounts['linkedin'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
+        indeed: { live: hasJSearch, count: boardCounts['indeed'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
+        glassdoor: { live: hasJSearch, count: boardCounts['glassdoor'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
+        wellfound: { live: false, count: boardCounts['wellfound'] || 0, mode: 'prefilled_link' },
+        jobcase: { live: false, count: boardCounts['jobcase'] || 0, mode: 'prefilled_link' },
+      },
     };
 
     globalSearchCache.set(cacheKey, {

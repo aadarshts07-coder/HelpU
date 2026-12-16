@@ -3,6 +3,9 @@ const path = require('path');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    instrumentationHook: true,
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -10,7 +13,7 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    domains: ['images.unsplash.com', 'logo.clearbit.com', 'avatars.githubusercontent.com'],
+    domains: ['images.unsplash.com', 'logo.clearbit.com', 'avatars.githubusercontent.com', 'lh3.googleusercontent.com'],
   },
   webpack: (config, { isServer }) => {
     config.resolve.alias = {

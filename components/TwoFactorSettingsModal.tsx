@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLockBodyScroll } from '@/lib/useLockBodyScroll';
 import { 
   ShieldCheck, 
   KeyRound, 
@@ -35,6 +36,8 @@ export default function TwoFactorSettingsModal({
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedCodes, setCopiedCodes] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useLockBodyScroll(isOpen);
 
   if (!isOpen) return null;
 
@@ -92,8 +95,8 @@ export default function TwoFactorSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200 relative animate-scaleUp max-h-[92dvh] overflow-y-auto">
         
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
@@ -112,8 +115,10 @@ export default function TwoFactorSettingsModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            aria-label="Close 2FA modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>

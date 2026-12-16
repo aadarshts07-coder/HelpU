@@ -3,16 +3,16 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { 
-  Bot, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  ShieldCheck, 
-  CheckCircle2, 
-  AlertCircle, 
-  Loader2 
+import {
+  Bot,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { BRAND } from '@/lib/config/brand';
 
@@ -81,9 +81,9 @@ function ResetPasswordContent() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-50">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 bg-slate-50">
       <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl space-y-6">
-        
+
         {/* Header */}
         <div className="text-center">
           <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-indigo-100 mb-3">
@@ -121,7 +121,7 @@ function ResetPasswordContent() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            
+
             {/* New Password */}
             <div>
               <label
@@ -141,12 +141,13 @@ function ResetPasswordContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
+                  className="w-full min-h-[44px] pl-10 pr-12 py-2.5 text-base sm:text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 p-0.5 text-slate-400 hover:text-slate-600 transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-700 transition-colors touch-manipulation"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -183,7 +184,7 @@ function ResetPasswordContent() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
+                  className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base sm:text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all font-medium text-slate-800"
                 />
               </div>
             </div>
@@ -191,7 +192,7 @@ function ResetPasswordContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl text-white font-extrabold text-xs bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-100 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full min-h-[44px] py-3 px-4 rounded-xl text-white font-extrabold text-xs bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-100 transition-all flex items-center justify-center gap-2 disabled:opacity-60 touch-manipulation"
             >
               {loading ? (
                 <>
@@ -211,7 +212,7 @@ function ResetPasswordContent() {
         <div className="pt-4 border-t border-slate-100 text-center">
           <Link
             href="/login"
-            className="text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
+            className="min-h-[44px] inline-flex items-center justify-center px-3 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors"
           >
             Cancel and return to sign in
           </Link>

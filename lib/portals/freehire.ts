@@ -183,17 +183,19 @@ export const freehireAdapter: PortalAdapter = {
           else experienceLevel = 'Mid';
         }
 
-        // Format salary / compensation if available
-        let salaryStr = 'Competitive / Market Rate';
-        if (j.salary_min && j.salary_max) {
-          const currency = j.salary_currency ? `${j.salary_currency} ` : '$';
-          const period = j.salary_period ? ` / ${j.salary_period}` : ' / yr';
-          salaryStr = `${currency}${j.salary_min.toLocaleString()} - ${currency}${j.salary_max.toLocaleString()}${period}`;
-        } else if (j.salary_min) {
-          const currency = j.salary_currency ? `${j.salary_currency} ` : '$';
-          salaryStr = `From ${currency}${j.salary_min.toLocaleString()} / yr`;
-        } else if (type === 'internship') {
-          salaryStr = '$35 - $55 / hr (Paid)';
+        // Format salary / compensation only when reported by the job source (never invent figures)
+        let salaryStr = '';
+        const explicitCurrency = j.salary_currency ? String(j.salary_currency).trim().toUpperCase() : undefined;
+        const explicitPeriod = j.salary_period ? String(j.salary_period).trim().toLowerCase() : 'year';
+        const sMin = typeof j.salary_min === 'number' && j.salary_min > 0 ? j.salary_min : undefined;
+        const sMax = typeof j.salary_max === 'number' && j.salary_max > 0 ? j.salary_max : undefined;
+
+        if (sMin && sMax) {
+          const prefix = explicitCurrency ? `${explicitCurrency} ` : '$';
+          salaryStr = `${prefix}${sMin.toLocaleString('en-US')} - ${sMax.toLocaleString('en-US')} per ${explicitPeriod}`;
+        } else if (sMin) {
+          const prefix = explicitCurrency ? `${explicitCurrency} ` : '$';
+          salaryStr = `${prefix}${sMin.toLocaleString('en-US')} per ${explicitPeriod}`;
         }
 
         // Direct apply URL - prefer original employer ATS link
@@ -219,6 +221,10 @@ export const freehireAdapter: PortalAdapter = {
           work_mode: workMode,
           type,
           salary_or_stipend: salaryStr,
+          salary_currency: sMin ? explicitCurrency : undefined,
+          salary_min: sMin,
+          salary_max: sMax,
+          salary_period: sMin ? explicitPeriod : undefined,
           posted_at: j.posted_at || j.created_at || new Date().toISOString(),
           source: 'freehire' as any,
           url: applyUrl,

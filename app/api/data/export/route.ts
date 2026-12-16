@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { requireAuthOr401 } from '@/lib/authServer';
 
-export async function GET() {
+export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
   try {
-    const data = await db.exportAllUserData();
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
+    const data = await db.exportAllUserData(auth.user.id);
     return new NextResponse(JSON.stringify(data, null, 2), {
       status: 200,
       headers: {

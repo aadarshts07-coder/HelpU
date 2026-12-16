@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { encryptCredential } from '@/lib/crypto';
+import { requireAuthOr401 } from '@/lib/authServer';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const settings = await db.getSettings();
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
+    const settings = await db.getSettings(auth.user.id);
     return NextResponse.json({ settings });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -13,6 +17,9 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
     const body = await req.json();
 
     // If portal passwords are provided, encrypt them with AES-256
@@ -33,7 +40,7 @@ export async function PUT(req: Request) {
       body.portalCredentials = creds;
     }
 
-    const updated = await db.updateSettings(body);
+    const updated = await db.updateSettings(auth.user.id, body);
     return NextResponse.json({ settings: updated, success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

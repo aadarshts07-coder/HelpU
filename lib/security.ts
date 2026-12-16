@@ -168,6 +168,46 @@ export function generateOTP(length = 6): { code: string; otpHash: string } {
   return { code, otpHash };
 }
 
+function getCodeHashSecret(): string {
+  const secret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    throw new Error('[Security] JWT_SECRET or NEXTAUTH_SECRET must be set in environment variables.');
+  }
+  return secret;
+}
+
+/**
+ * Generate a cryptographically random 6-digit verification code (000000 - 999999)
+ * and its keyed HMAC-SHA256 hash (never store the plain-text code).
+ */
+export function generateSecureSixDigitCode(): { code: string; codeHash: string } {
+  const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
+  const codeHash = hashVerificationCode(code);
+  return { code, codeHash };
+}
+
+/**
+ * Keyed HMAC-SHA256 hash for 6-digit verification codes.
+ */
+export function hashVerificationCode(code: string): string {
+  return crypto
+    .createHmac('sha256', getCodeHashSecret())
+    .update(code.trim())
+    .digest('hex');
+}
+
+/**
+ * Constant-time comparison between an entered 6-digit code and stored hash.
+ */
+export function verifyHashedCode(inputCode: string, storedHash: string): boolean {
+  if (!inputCode || !storedHash) return false;
+  const computedHex = hashVerificationCode(inputCode);
+  const a = Buffer.from(computedHex, 'hex');
+  const b = Buffer.from(storedHash, 'hex');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 // --- RFC 6238 TOTP Two-Factor Authentication Engine ---
 
 const B32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

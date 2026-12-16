@@ -1,7 +1,10 @@
+import { NormalizedSalaryInfo } from './currency';
+
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
   phone: string;
   location: string;
   linkedInUrl: string;
@@ -103,6 +106,7 @@ export interface JobListing {
   location: string;
   description: string;
   salary?: string;
+  salaryInr?: NormalizedSalaryInfo;
   applyUrl: string;
   portal: 'LinkedIn' | 'Indeed' | 'Naukri' | 'Greenhouse' | 'Lever' | 'CareerPage';
   matchScore: number;
@@ -114,14 +118,18 @@ export interface JobListing {
 }
 
 export type ApplicationStatus = 
+  | 'Saved'
+  | 'Needs Action'
+  | 'Applied'
+  | 'Failed'
+  | 'Interview'
+  | 'Accepted'
+  | 'Offer'
+  | 'Rejected'
   | 'Found'
   | 'Tailored'
   | 'Awaiting Review'
   | 'Pending review'
-  | 'Applied'
-  | 'Failed'
-  | 'Interview'
-  | 'Rejected'
   | 'Needs attention'
   | 'Needs manual action';
 
@@ -133,15 +141,24 @@ export interface ApplicationRecord {
   location: string;
   portal: string;
   applyUrl: string;
+  salary?: string;
+  salaryInr?: NormalizedSalaryInfo;
+  workMode?: string;
+  jobType?: string;
   matchScore: number;
   status: ApplicationStatus;
   statusReason?: string;
+  failureReason?: string;
+  notes?: string;
   appliedAt?: string;
   createdAt: string;
   updatedAt: string;
   screenshots: string[]; // URLs or base64
-  tailoredResumeVersion?: string; // "v1", "v2"
+  tailoredResumeVersion?: string; // "v1", "v2" or resume label
   tailoredResumeId?: string;
+  resumeUsedType?: 'original' | 'created';
+  originalFileId?: string;
+  originalFileName?: string;
   coverLetter?: string;
   questionsAnswered?: { question: string; answer: string }[];
   requiresAttentionReason?: 'CAPTCHA_DETECTED' | 'LOGIN_REQUIRED' | 'UNKNOWN_QUESTION' | 'USER_REVIEW_REQUIRED' | 'FILE_UPLOAD_FAILED';
@@ -182,6 +199,8 @@ export interface DashboardMetrics {
   pendingReview: number;
   needsManualAction: number;
   interviewsReceived: number;
+  acceptedCount?: number;
+  failedCount?: number;
   dailyApplicationsCount: number;
   dailyLimit: number;
   averageMatchScore: number;
@@ -204,12 +223,18 @@ export type UserAccountStatus = 'UNVERIFIED' | 'ACTIVE' | 'SUSPENDED';
 export interface UserAccount {
   id: string;
   email: string;
+  username?: string | null;
   name: string;
+  avatarUrl?: string | null;
+  googleId?: string | null;
+  authProvider?: 'google' | 'password';
+  onboardingCompleted?: boolean;
   status: UserAccountStatus;
   emailVerified: string | null; // ISO timestamp
   passwordHash: string;
   failedLoginAttempts: number;
   lockedUntil: string | null; // ISO timestamp
+  verificationLockedUntil?: string | null; // ISO timestamp for 15-min OTP lockout
   twoFactorEnabled: boolean;
   twoFactorSecret?: string; // AES-256 encrypted
   backupCodes?: string[]; // SHA-256 hashed recovery codes
@@ -217,6 +242,31 @@ export interface UserAccount {
   passwordChangedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface VerificationCodeRecord {
+  id: string;
+  userId: string;
+  email: string;
+  codeHash: string; // HMAC-SHA256 of 6-digit code (never plain text)
+  attempts: number;
+  lockedUntil: string | null;
+  expiresAt: string;
+  usedAt: string | null;
+  isResend: boolean;
+  createdAt: string;
+}
+
+export interface UserSessionRecord {
+  id: string;
+  userId: string;
+  refreshTokenHash: string;
+  ipAddress: string;
+  userAgent: string;
+  expiresAt: string;
+  revokedAt: string | null;
+  lastUsedAt: string;
+  createdAt: string;
 }
 
 export interface VerificationToken {
@@ -237,9 +287,14 @@ export interface SecurityAuditLog {
   email: string;
   event: 
     | 'SIGNUP' 
+    | 'GOOGLE_OAUTH_SUCCESS'
+    | 'GOOGLE_OAUTH_FAILURE'
     | 'LOGIN_SUCCESS' 
     | 'LOGIN_FAILURE' 
     | 'EMAIL_VERIFIED' 
+    | 'VERIFICATION_FAILED'
+    | 'VERIFICATION_LOCKED'
+    | 'LOGOUT'
     | 'PASSWORD_RESET_REQUEST' 
     | 'PASSWORD_RESET_SUCCESS' 
     | 'PASSWORD_CHANGED' 

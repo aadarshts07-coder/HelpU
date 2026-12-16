@@ -80,7 +80,7 @@ export const pricolAdapter: PortalAdapter = {
         location,
         work_mode: workMode,
         type,
-        salary_or_stipend: 'Standard Automotive Industry Compensation',
+        salary_or_stipend: '',
         posted_at: j.date ? new Date(j.date).toISOString() : new Date().toISOString(),
         source: 'Pricol' as any,
         url: applyUrl,

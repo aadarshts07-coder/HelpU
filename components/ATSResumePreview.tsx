@@ -78,12 +78,12 @@ export default function ATSResumePreview({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           {onRegenerateWithAI && (
             <button
               onClick={onRegenerateWithAI}
               disabled={isGenerating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-all border border-indigo-200 disabled:opacity-50"
+              className="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] rounded-xl transition-all border border-indigo-200 disabled:opacity-50 touch-manipulation"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {isGenerating ? 'Synthesizing...' : 'Regenerate with Claude'}
@@ -92,7 +92,7 @@ export default function ATSResumePreview({
 
           <button
             onClick={() => (isEditing ? saveEdits() : setIsEditing(true))}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] rounded-xl transition-colors touch-manipulation"
           >
             {isEditing ? (
               <>
@@ -110,7 +110,7 @@ export default function ATSResumePreview({
           <button
             onClick={handleDownloadDocx}
             disabled={downloadingDocx}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all disabled:opacity-50"
+            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-xl shadow-sm transition-all disabled:opacity-50 touch-manipulation"
           >
             <Download className="w-3.5 h-3.5" />
             {downloadingDocx ? 'Generating DOCX...' : 'Export DOCX'}
@@ -118,7 +118,7 @@ export default function ATSResumePreview({
 
           <button
             onClick={handlePrintPDF}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all"
+            className="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] rounded-xl shadow-sm transition-all touch-manipulation"
           >
             <Printer className="w-3.5 h-3.5" />
             Download PDF
@@ -127,9 +127,9 @@ export default function ATSResumePreview({
       </div>
 
       {/* Printable / Rendered ATS Document with Paper Settle Animation */}
-      <div 
+      <div
         id="resume-printable-doc"
-        className="bg-white p-8 sm:p-12 rounded-2xl border border-slate-200 shadow-lg text-slate-800 font-sans max-w-4xl mx-auto print:shadow-none print:border-none print:p-0 print:m-0 animate-paper-settle transition-all"
+        className="bg-white p-4 sm:p-8 lg:p-12 rounded-2xl border border-slate-200 shadow-lg text-slate-800 font-sans max-w-4xl mx-auto break-words overflow-x-hidden print:shadow-none print:border-none print:p-0 print:m-0 animate-paper-settle transition-all"
         style={{ fontFamily: 'Calibri, Arial, sans-serif' }}
       >
         {/* Header */}
@@ -269,32 +269,32 @@ export default function ATSResumePreview({
         </div>
 
         {/* Certifications & Languages */}
-        {((editableResume.certifications && editableResume.certifications.length > 0) || 
+        {((editableResume.certifications && editableResume.certifications.length > 0) ||
           (editableResume.languages && editableResume.languages.length > 0)) && (
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            {editableResume.certifications && editableResume.certifications.length > 0 && (
-              <div>
-                <h3 className="font-bold uppercase tracking-wider text-slate-900 pb-1 border-b border-slate-800 mb-1.5">
-                  Certifications
-                </h3>
-                <ul className="space-y-1 list-disc pl-4 text-slate-700">
-                  {editableResume.certifications.map((c, idx) => (
-                    <li key={idx}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              {editableResume.certifications && editableResume.certifications.length > 0 && (
+                <div>
+                  <h3 className="font-bold uppercase tracking-wider text-slate-900 pb-1 border-b border-slate-800 mb-1.5">
+                    Certifications
+                  </h3>
+                  <ul className="space-y-1 list-disc pl-4 text-slate-700">
+                    {editableResume.certifications.map((c, idx) => (
+                      <li key={idx}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            {editableResume.languages && editableResume.languages.length > 0 && (
-              <div>
-                <h3 className="font-bold uppercase tracking-wider text-slate-900 pb-1 border-b border-slate-800 mb-1.5">
-                  Languages
-                </h3>
-                <p className="text-slate-700 pl-1">{editableResume.languages.join(' • ')}</p>
-              </div>
-            )}
-          </div>
-        )}
+              {editableResume.languages && editableResume.languages.length > 0 && (
+                <div>
+                  <h3 className="font-bold uppercase tracking-wider text-slate-900 pb-1 border-b border-slate-800 mb-1.5">
+                    Languages
+                  </h3>
+                  <p className="text-slate-700 pl-1">{editableResume.languages.join(' • ')}</p>
+                </div>
+              )}
+            </div>
+          )}
 
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
-import { db } from '@/lib/db';
+import { requireAuthOr401 } from '@/lib/authServer';
+import { getEffectiveCandidateProfile } from '@/lib/activeCandidateProfile';
 
 function getAnthropicClient(): Anthropic | null {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -12,6 +13,9 @@ function getAnthropicClient(): Anthropic | null {
 
 export async function POST(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
     const body = await req.json();
     const {
       jobTitle = 'Software Engineer',
@@ -21,7 +25,7 @@ export async function POST(req: Request) {
       matchScore = 85,
     } = body;
 
-    const profile = await db.getProfile();
+    const profile = await getEffectiveCandidateProfile(auth.user.id);
     const client = getAnthropicClient();
 
     const candidateName = profile?.name || 'Applicant';

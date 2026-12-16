@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { ApplicationRecord } from '@/lib/types';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function POST(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
     const body = await req.json();
     const { action, job } = body;
 
@@ -20,6 +24,7 @@ export async function POST(req: Request) {
         location: job.location || 'Remote',
         portal: job.source || 'Direct Career Page',
         applyUrl: job.url || '#',
+        salary: job.salary_or_stipend || undefined,
         matchScore: 85, // Neutral baseline indicator
         status: 'Pending review',
         statusReason: 'Manually added to Tracker from General Job Search.',
@@ -28,10 +33,10 @@ export async function POST(req: Request) {
         screenshots: [],
       };
 
-      await db.saveApplication(newApp);
+      await db.saveApplication(auth.user.id, newApp);
 
       // Also create an in-app notification
-      await db.addNotification({
+      await db.addNotification(auth.user.id, {
         title: 'Job Added to Tracker',
         message: `${job.title} at ${job.company} added to your Application Tracker for review.`,
         type: 'info',

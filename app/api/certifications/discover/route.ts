@@ -7,6 +7,7 @@ import { getCachedCertifications, setCachedCertifications } from '@/lib/certific
 import { db } from '@/lib/db';
 import { fetchGoalCertificationsFromSupabase } from '@/lib/supabase';
 import { DiscoverResponse } from '@/lib/certifications/types';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 const DiscoverRequestSchema = z.object({
   goal: z.string().min(2, 'Goal must be at least 2 characters'),
@@ -43,9 +44,9 @@ function checkRateLimit(key: string): { allowed: boolean; retryAfter?: number } 
 
 export async function POST(req: Request) {
   try {
-    const cookieHeader = req.headers.get('cookie') || '';
-    const userIdMatch = cookieHeader.match(/helpu_session=([^;]+)/);
-    const userId = userIdMatch && userIdMatch[1] !== 'logged_out' ? userIdMatch[1].trim() : 'usr_demo_101';
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
 
     // Rate Limit Check

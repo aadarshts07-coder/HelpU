@@ -1,0 +1,96 @@
+[
+  {
+    "id": "emp_1797236796418_jpsvm",
+    "title": "React Engineer 6794814",
+    "company": "DirectHire Labs",
+    "location": "Coimbatore, India",
+    "country": "in",
+    "state": "tn",
+    "city": "Coimbatore",
+    "latitude": 11.0168,
+    "longitude": 76.9558,
+    "work_mode": "remote",
+    "type": "job",
+    "salary_or_stipend": "₹12 LPA",
+    "posted_at": "2026-12-14T08:26:36.418Z",
+    "source": "Direct Career Page",
+    "url": "https://example.com/jobs/direct-react",
+    "description": "React, TypeScript, Node.js, PostgreSQL developer role.",
+    "requirements": [
+      "React",
+      "TypeScript"
+    ],
+    "experience_level": "Entry"
+  },
+  {
+    "id": "emp_1797236721814_zvocv",
+    "title": "React Engineer 6720327",
+    "company": "DirectHire Labs",
+    "location": "Coimbatore, India",
+    "country": "in",
+    "state": "tn",
+    "city": "Coimbatore",
+    "latitude": 11.0168,
+    "longitude": 76.9558,
+    "work_mode": "remote",
+    "type": "job",
+    "salary_or_stipend": "₹12 LPA",
+    "posted_at": "2026-12-14T08:25:21.814Z",
+    "source": "Direct Career Page",
+    "url": "https://example.com/jobs/direct-react",
+    "description": "React, TypeScript, Node.js, PostgreSQL developer role.",
+    "requirements": [
+      "React",
+      "TypeScript"
+    ],
+    "experience_level": "Entry"
+  },
+  {
+    "id": "emp_1797234713274_cg426",
+    "title": "Staff React Node Engineer 4712806",
+    "company": "HelpU Partner Corp",
+    "location": "Bengaluru, India",
+    "country": "in",
+    "state": "ka",
+    "city": "Bengaluru",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "work_mode": "remote",
+    "type": "job",
+    "salary_or_stipend": "₹28 LPA",
+    "posted_at": "2026-12-14T07:51:53.274Z",
+    "source": "Direct Career Page",
+    "url": "https://example.com/careers/direct-apply",
+    "description": "Looking for React, TypeScript, Node.js, PostgreSQL experience.",
+    "requirements": [
+      "React",
+      "TypeScript",
+      "Node.js"
+    ],
+    "experience_level": "Senior"
+  },
+  {
+    "id": "emp_1797231088018_ywsdq",
+    "title": "Staff React Node Engineer 1087176",
+    "company": "HelpU Partner Corp",
+    "location": "Bengaluru, India",
+    "country": "in",
+    "state": "ka",
+    "city": "Bengaluru",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "work_mode": "remote",
+    "type": "job",
+    "salary_or_stipend": "₹28 LPA",
+    "posted_at": "2026-12-14T06:51:28.018Z",
+    "source": "Direct Career Page",
+    "url": "https://example.com/careers/direct-apply",
+    "description": "Looking for React, TypeScript, Node.js, PostgreSQL experience.",
+    "requirements": [
+      "React",
+      "TypeScript",
+      "Node.js"
+    ],
+    "experience_level": "Senior"
+  }
+]

@@ -2,21 +2,18 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyTOTPCode } from '@/lib/security';
 import { decryptCredential } from '@/lib/crypto';
-import { cookies } from 'next/headers';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function POST(req: Request) {
   try {
-    const cookieStore = cookies();
-    const sessionCookie = cookieStore.get('helpu_session')?.value;
-    if (!sessionCookie || sessionCookie === 'logged_out') {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    }
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
 
     const body = await req.json();
     const { code = '' } = body;
 
-    const user = (await db.getUserById(sessionCookie)) || (await db.getUserByEmail('alex.morgan@example.com'));
-    if (!user || !user.twoFactorSecret) {
+    const user = auth.user;
+    if (!user.twoFactorSecret) {
       return NextResponse.json({ error: '2FA setup was not initiated.' }, { status: 400 });
     }
 

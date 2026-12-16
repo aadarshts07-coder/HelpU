@@ -1,23 +1,16 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyPassword } from '@/lib/security';
-import { cookies } from 'next/headers';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function POST(req: Request) {
   try {
-    const cookieStore = cookies();
-    const sessionCookie = cookieStore.get('helpu_session')?.value;
-    if (!sessionCookie || sessionCookie === 'logged_out') {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    }
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
 
     const body = await req.json();
     const { password = '' } = body;
-
-    const user = (await db.getUserById(sessionCookie)) || (await db.getUserByEmail('alex.morgan@example.com'));
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
+    const user = auth.user;
 
     // Require password confirmation to disable 2FA
     const passwordValid = await verifyPassword(password, user.passwordHash);

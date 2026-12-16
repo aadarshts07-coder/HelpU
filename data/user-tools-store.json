@@ -1,0 +1,4197 @@
+{
+  "savedJobsByUser": {
+    "6b706a99-ae9b-454f-a230-fb582bb74913": [
+      {
+        "externalId": "arbeitnow_remote-test-automation-engineer-258895",
+        "title": "Test Automation Engineer (f/m/d)",
+        "company": "ecosio",
+        "location": "Austria, Spain, UK, Italy, Hungary, Portugal, Croatia - Remote",
+        "workMode": "onsite",
+        "jobType": "fulltime",
+        "sourceName": "Arbeitnow",
+        "sourceUrl": "https://www.arbeitnow.com/jobs/companies/ecosio/remote-test-automation-engineer-258895",
+        "requiresFollowAttribution": false,
+        "status": "Saved",
+        "id": "fjob_13e05f66-fbf",
+        "savedAt": "2026-12-12T16:54:15.261Z",
+        "updatedAt": "2026-12-12T16:54:15.261Z"
+      }
+    ],
+    "a0821867-2322-4cea-ad75-bcba964e4fab": [
+      {
+        "externalId": "sal_ambiguous",
+        "title": "Platform Engineer (Ambiguous Dollar)",
+        "company": "Mystery Co",
+        "location": "Toronto",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "$110,000 - $130,000",
+        "sourceName": "Indeed",
+        "sourceUrl": "https://indeed.com/",
+        "status": "Saved",
+        "id": "fjob_c6e9539d-dfd",
+        "savedAt": "2026-12-12T17:17:44.280Z",
+        "updatedAt": "2026-12-12T17:17:44.280Z"
+      },
+      {
+        "externalId": "sal_missing",
+        "title": "Product Designer (No Salary)",
+        "company": "Stealth Startup",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "LinkedIn",
+        "sourceUrl": "https://linkedin.com/",
+        "status": "Saved",
+        "id": "fjob_5e4b1b06-bf0",
+        "savedAt": "2026-12-12T17:17:44.266Z",
+        "updatedAt": "2026-12-12T17:17:44.266Z"
+      },
+      {
+        "externalId": "sal_inr",
+        "title": "Lead Full Stack Engineer (INR Native)",
+        "company": "FinTech India",
+        "location": "Bengaluru, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹35,00,000 - ₹50,00,000 per year",
+        "sourceName": "Naukri",
+        "sourceUrl": "https://naukri.com/",
+        "status": "Offer",
+        "id": "fjob_2c65bde2-9ba",
+        "savedAt": "2026-12-12T17:17:44.253Z",
+        "updatedAt": "2026-12-12T17:17:44.253Z"
+      },
+      {
+        "externalId": "sal_gbp_hr",
+        "title": "Contract React Lead (GBP Hourly)",
+        "company": "London Digital",
+        "location": "London, UK",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "£45 - £65 / hr",
+        "sourceName": "Greenhouse",
+        "sourceUrl": "https://boards.greenhouse.io/",
+        "status": "Interview",
+        "id": "fjob_fcd9703c-6d2",
+        "savedAt": "2026-12-12T17:17:44.236Z",
+        "updatedAt": "2026-12-12T17:17:44.236Z"
+      },
+      {
+        "externalId": "sal_eur",
+        "title": "Backend Engineer (EUR)",
+        "company": "EuroSoft",
+        "location": "Berlin, Germany",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "€60,000 - €75,000 per year",
+        "sourceName": "Arbeitnow",
+        "sourceUrl": "https://www.arbeitnow.com/",
+        "status": "Applied",
+        "id": "fjob_50512a6b-e10",
+        "savedAt": "2026-12-12T17:17:44.221Z",
+        "updatedAt": "2026-12-12T17:17:44.221Z"
+      },
+      {
+        "externalId": "sal_usd",
+        "title": "Staff Engineer (USD)",
+        "company": "Acme US",
+        "location": "San Francisco, US",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "USD 50,000 - 80,000 per year",
+        "sourceName": "Remote OK",
+        "sourceUrl": "https://remoteok.com/",
+        "status": "Saved",
+        "id": "fjob_d0192d22-b35",
+        "savedAt": "2026-12-12T17:17:44.207Z",
+        "updatedAt": "2026-12-12T17:17:44.207Z"
+      }
+    ],
+    "92f51e91-a509-4555-8dc1-3c6e6539b1f0": [
+      {
+        "externalId": "freehire_software-engineer-g-element-pte-ltd-g7kp2xmq",
+        "title": "Software Engineer",
+        "company": "G ELEMENT PTE LTD",
+        "location": "Singapore",
+        "workMode": "onsite",
+        "jobType": "fulltime",
+        "sourceName": "freehire",
+        "sourceUrl": "https://freehire.me/jobs/software-engineer-g-element-pte-ltd-g7kp2xmq",
+        "requiresFollowAttribution": false,
+        "status": "Saved",
+        "notes": "Matched 79% from resume \"Master Resume\"",
+        "id": "fjob_e90c4ec8-c1d",
+        "savedAt": "2026-12-14T06:34:21.517Z",
+        "updatedAt": "2026-12-14T06:34:21.517Z"
+      }
+    ],
+    "493a6f12-d252-4579-a773-a2c16aa5417e": [
+      {
+        "externalId": "emp_1797231088018_ywsdq",
+        "title": "Staff React Node Engineer 1087176",
+        "company": "HelpU Partner Corp",
+        "location": "Bengaluru, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://example.com/careers/direct-apply",
+        "status": "Applied",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume version: Imported - karthik 18projects | Notice period: 30 days | Expected salary (INR): ₹26 LPA | Cover letter attached (420 chars)",
+        "id": "fjob_bbd5b0fb-bb7",
+        "savedAt": "2026-12-14T06:51:38.529Z",
+        "updatedAt": "2026-12-14T06:51:38.529Z"
+      }
+    ],
+    "593f5646-4692-4a9f-9015-72e1eb085d93": [
+      {
+        "externalId": "emp_1797234713274_cg426",
+        "title": "Staff React Node Engineer 4712806",
+        "company": "HelpU Partner Corp",
+        "location": "Bengaluru, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://example.com/careers/direct-apply",
+        "status": "Applied",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume version: Imported - karthik 18projects | Notice period: 30 days | Expected salary (INR): ₹26 LPA | Cover letter attached (420 chars)",
+        "id": "fjob_72a15082-cf9",
+        "savedAt": "2026-12-14T07:52:02.536Z",
+        "updatedAt": "2026-12-14T07:52:02.536Z"
+      }
+    ],
+    "791fed1f-6478-4151-9ea6-a72a8c27f2a3": [
+      {
+        "externalId": "emp_1797236796418_jpsvm",
+        "title": "React Engineer 6794814",
+        "company": "DirectHire Labs",
+        "location": "Coimbatore, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹12 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://example.com/jobs/direct-react",
+        "status": "Applied",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (Sowbarnika_Resume.pdf) | Notice period: 15 days | Expected salary (INR): ₹12 LPA | Cover letter attached (387 chars)",
+        "id": "fjob_d8030fbd-17d",
+        "savedAt": "2026-12-14T08:26:57.835Z",
+        "updatedAt": "2026-12-14T08:26:57.835Z"
+      }
+    ],
+    "2edd525f-d8bb-4adc-ab75-a1dc890ab245": [
+      {
+        "externalId": "emp_1797260165538_mgaha",
+        "title": "Full Stack TypeScript Engineer",
+        "company": "DirectTestCorp_0165030",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹24 LPA - ₹30 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.directtestcorp-0165030.example.com/jobs/fs-ts",
+        "status": "Applied",
+        "resumeUsedLabel": "Uploaded Resume PNG",
+        "resumeUsedType": "created",
+        "matchScore": 98,
+        "appliedAt": "2026-12-14T14:56:10.061Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Created version (Uploaded Resume PNG) | Notice period: 15 days | Expected salary (INR): 26 LPA | Cover letter attached (355 chars)",
+        "id": "fjob_eb6be638-45e",
+        "savedAt": "2026-12-14T14:56:10.065Z",
+        "updatedAt": "2026-12-14T14:56:10.065Z"
+      }
+    ],
+    "fe083033-0ffc-446f-97b0-99418a5922ab": [
+      {
+        "externalId": "fail_0200495",
+        "title": "Platform Engineer",
+        "company": "RetryCo_0200495",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "FreeHire",
+        "sourceUrl": "http://localhost:3000/jobs",
+        "status": "Failed",
+        "resumeUsedLabel": "Uploaded Resume PNG",
+        "resumeUsedType": "created",
+        "failureReason": "Upstream gateway returned 503 during initial attempt",
+        "matchScore": 88,
+        "notes": "Upstream gateway returned 503 during initial attempt | Resume: Created version (Uploaded Resume PNG) | Notice: 30 days | Expected: 28 LPA",
+        "id": "fjob_b674038c-10c",
+        "savedAt": "2026-12-14T14:56:45.541Z",
+        "updatedAt": "2026-12-14T14:56:45.541Z"
+      },
+      {
+        "externalId": "ext_needs_0200495",
+        "title": "Senior React Engineer",
+        "company": "ExternalBoard_0200495",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "Remote OK",
+        "sourceUrl": "https://remoteok.com/remote-jobs/react-test",
+        "status": "Needs Action",
+        "resumeUsedLabel": "Created Frontend Focus",
+        "resumeUsedType": "created",
+        "matchScore": 82,
+        "notes": "Remote OK does not provide an unauthenticated public submit API (remoteok.com may require custom ATS questions or CAPTCHA). HELP U opens the official posting for you to submit manually. | Resume: Created version (Created Frontend Focus) | Notice: Immediate | Expected: 20 LPA",
+        "id": "fjob_5c0ef4ce-4fd",
+        "savedAt": "2026-12-14T14:56:45.508Z",
+        "updatedAt": "2026-12-14T14:56:45.508Z"
+      },
+      {
+        "externalId": "ext_saved_0200495",
+        "title": "Backend Platform Engineer",
+        "company": "SavedCo_0200495",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "Remote OK",
+        "sourceUrl": "https://remoteok.com/remote-jobs/test",
+        "status": "Saved",
+        "notes": "Interested for next week",
+        "id": "fjob_0d58162c-824",
+        "savedAt": "2026-12-14T14:56:45.488Z",
+        "updatedAt": "2026-12-14T14:56:45.488Z"
+      },
+      {
+        "externalId": "emp_1797260200930_2q3oa",
+        "title": "Full Stack TypeScript Engineer",
+        "company": "DirectTestCorp_0200495",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹24 LPA - ₹30 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.directtestcorp-0200495.example.com/jobs/fs-ts",
+        "status": "Applied",
+        "resumeUsedLabel": "Uploaded Resume PNG",
+        "resumeUsedType": "created",
+        "matchScore": 98,
+        "appliedAt": "2026-12-14T14:56:45.233Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Created version (Uploaded Resume PNG) | Notice period: 15 days | Expected salary (INR): 26 LPA | Cover letter attached (355 chars)",
+        "id": "fjob_28629ecb-f1f",
+        "savedAt": "2026-12-14T14:56:45.235Z",
+        "updatedAt": "2026-12-14T14:56:45.235Z"
+      }
+    ],
+    "e6ceeacd-2142-4e34-a872-2ed55fa25a75": [
+      {
+        "externalId": "fail_0371301",
+        "title": "Platform Engineer",
+        "company": "RetryCo_0371301",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "FreeHire",
+        "sourceUrl": "http://localhost:3000/jobs",
+        "status": "Applied",
+        "resumeUsedLabel": "Uploaded Resume PNG",
+        "resumeUsedType": "created",
+        "matchScore": 88,
+        "notes": "Upstream gateway returned 503 during initial attempt | Resume: Created version (Uploaded Resume PNG) | Notice: 30 days | Expected: 28 LPA",
+        "id": "fjob_f349663f-950",
+        "savedAt": "2026-12-14T14:59:37.137Z",
+        "updatedAt": "2026-12-14T14:59:37.926Z",
+        "appliedAt": "2026-12-14T14:59:37.900Z"
+      },
+      {
+        "externalId": "ext_needs_0371301",
+        "title": "Senior React Engineer",
+        "company": "ExternalBoard_0371301",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "Remote OK",
+        "sourceUrl": "https://remoteok.com/remote-jobs/react-test",
+        "status": "Applied",
+        "resumeUsedLabel": "Created Frontend Focus",
+        "resumeUsedType": "created",
+        "matchScore": 82,
+        "notes": "Remote OK does not provide an unauthenticated public submit API (remoteok.com may require custom ATS questions or CAPTCHA). HELP U opens the official posting for you to submit manually. | Resume: Created version (Created Frontend Focus) | Notice: Immediate | Expected: 20 LPA",
+        "id": "fjob_1caef149-bf2",
+        "savedAt": "2026-12-14T14:59:37.087Z",
+        "updatedAt": "2026-12-14T14:59:38.155Z",
+        "appliedAt": "2026-12-14T14:59:38.127Z"
+      },
+      {
+        "externalId": "ext_saved_0371301",
+        "title": "Backend Platform Engineer",
+        "company": "SavedCo_0371301",
+        "location": "Remote",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "sourceName": "Remote OK",
+        "sourceUrl": "https://remoteok.com/remote-jobs/test",
+        "status": "Interview",
+        "notes": "Tech round scheduled Monday",
+        "id": "fjob_ec7cdf8a-817",
+        "savedAt": "2026-12-14T14:59:37.063Z",
+        "updatedAt": "2026-12-14T14:59:38.812Z"
+      },
+      {
+        "externalId": "emp_1797260371751_4yo9x",
+        "title": "Full Stack TypeScript Engineer",
+        "company": "DirectTestCorp_0371301",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹24 LPA - ₹30 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.directtestcorp-0371301.example.com/jobs/fs-ts",
+        "status": "Applied",
+        "resumeUsedLabel": "Original: uploaded_0371301.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_3725bd52ac964018",
+        "originalFileName": "uploaded_0371301.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-14T14:59:36.771Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (uploaded_0371301.docx) | Notice period: 15 days | Expected salary (INR): 26 LPA | Cover letter attached (355 chars)",
+        "id": "fjob_92c41f50-b9e",
+        "savedAt": "2026-12-14T14:59:36.774Z",
+        "updatedAt": "2026-12-14T14:59:36.774Z"
+      }
+    ],
+    "d59af962-f4fc-470d-a4ec-13f081111e7d": [
+      {
+        "externalId": "emp_1797329625505_ko0r7",
+        "title": "Backend TypeScript Engineer",
+        "company": "QACorp_9625157",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹22 LPA - ₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.qacorp-9625157.example.com/jobs/backend",
+        "status": "Applied",
+        "resumeUsedLabel": "Original: priya_9625157.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_1b3c44e826384f84",
+        "originalFileName": "priya_9625157.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-15T10:14:02.238Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (priya_9625157.docx) | Notice period: 15 days | Expected salary (INR): 24 LPA | Cover letter attached (340 chars)",
+        "id": "fjob_bd30f405-d5a",
+        "savedAt": "2026-12-15T10:14:02.240Z",
+        "updatedAt": "2026-12-15T10:14:02.240Z"
+      }
+    ],
+    "65335753-62bf-4e30-955a-eb44a508d3d3": [
+      {
+        "externalId": "emp_1797329719663_2yign",
+        "title": "Backend TypeScript Engineer",
+        "company": "QACorp_9719459",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹22 LPA - ₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.qacorp-9719459.example.com/jobs/backend",
+        "status": "Accepted",
+        "resumeUsedLabel": "Original: priya_9719459.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_bdb61efef0494c74",
+        "originalFileName": "priya_9719459.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-15T10:15:23.232Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (priya_9719459.docx) | Notice period: 15 days | Expected salary (INR): 24 LPA | Cover letter attached (340 chars)",
+        "id": "fjob_b483a366-7e2",
+        "savedAt": "2026-12-15T10:15:23.234Z",
+        "updatedAt": "2026-12-15T10:15:26.932Z"
+      }
+    ],
+    "26d92a58-7a8b-4ed3-86a2-2aad91460ac6": [
+      {
+        "externalId": "emp_1797329763954_7u0gu",
+        "title": "Backend TypeScript Engineer",
+        "company": "QACorp_9763754",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹22 LPA - ₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.qacorp-9763754.example.com/jobs/backend",
+        "status": "Accepted",
+        "resumeUsedLabel": "Original: priya_9763754.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_88c62c0b98654d53",
+        "originalFileName": "priya_9763754.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-15T10:16:07.765Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (priya_9763754.docx) | Notice period: 15 days | Expected salary (INR): 24 LPA | Cover letter attached (340 chars)",
+        "id": "fjob_d877e0b9-143",
+        "savedAt": "2026-12-15T10:16:07.768Z",
+        "updatedAt": "2026-12-15T10:16:11.516Z"
+      }
+    ],
+    "c120e9f6-76a9-4a06-82ed-ab166aa67805": [
+      {
+        "externalId": "emp_1797329858116_c5ons",
+        "title": "Backend TypeScript Engineer",
+        "company": "QACorp_9857933",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹22 LPA - ₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.qacorp-9857933.example.com/jobs/backend",
+        "status": "Accepted",
+        "resumeUsedLabel": "Original: priya_9857933.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_0110ff43d30c456a",
+        "originalFileName": "priya_9857933.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-15T10:17:40.775Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (priya_9857933.docx) | Notice period: 15 days | Expected salary (INR): 24 LPA | Cover letter attached (340 chars)",
+        "id": "fjob_273850b0-eb4",
+        "savedAt": "2026-12-15T10:17:40.778Z",
+        "updatedAt": "2026-12-15T10:17:44.692Z"
+      }
+    ],
+    "d9e2a595-731b-457b-a6a3-87d86bf21445": [
+      {
+        "externalId": "emp_1797330636100_0zlct",
+        "title": "Backend TypeScript Engineer",
+        "company": "QACorp_0635709",
+        "location": "Bengaluru, Karnataka, India",
+        "workMode": "remote",
+        "jobType": "fulltime",
+        "salary": "₹22 LPA - ₹28 LPA",
+        "sourceName": "Direct Career Page",
+        "sourceUrl": "https://careers.qacorp-0635709.example.com/jobs/backend",
+        "status": "Accepted",
+        "resumeUsedLabel": "Original: priya_0635709.docx",
+        "resumeUsedType": "original",
+        "originalFileId": "orig_e55c783995de49cc",
+        "originalFileName": "priya_0635709.docx",
+        "matchScore": 98,
+        "appliedAt": "2026-12-15T10:30:46.492Z",
+        "notes": "Submitted via official direct submission (Direct Career Page) | Resume attachment: Original file (priya_0635709.docx) | Notice period: 15 days | Expected salary (INR): 24 LPA | Cover letter attached (340 chars)",
+        "id": "fjob_677084ed-203",
+        "savedAt": "2026-12-15T10:30:46.494Z",
+        "updatedAt": "2026-12-15T10:30:50.032Z"
+      }
+    ]
+  },
+  "resumeVersionsByUser": {
+    "c8b0b2d1-6b3d-401c-801e-e0825db38911": [
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:43:21.418Z",
+        "updatedAt": "2026-12-14T05:43:21.418Z"
+      }
+    ],
+    "842f66a3-dbf3-48d3-bc7b-cd5baba18225": [
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:44:04.430Z",
+        "updatedAt": "2026-12-14T05:44:04.430Z"
+      }
+    ],
+    "768409fa-b7b9-480e-abb7-91d03db7876c": [
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:51:55.114Z",
+        "updatedAt": "2026-12-14T05:51:55.114Z"
+      }
+    ],
+    "64bc892d-8199-4313-bcb4-e4e1a5267ff2": [
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:52:51.425Z",
+        "updatedAt": "2026-12-14T05:52:51.425Z"
+      }
+    ],
+    "18c556ad-b27b-49f6-9a52-998a4f79a8d2": [
+      {
+        "id": "rbv_1797227733610",
+        "label": "Imported - vikram resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Vikram Nair",
+          "headline": "",
+          "email": "vikram.nair.test@example.com",
+          "phone": "+91 9123456789",
+          "location": "Chennai, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Product-minded engineer shipping Next.js and PostgreSQL SaaS platforms.",
+          "skills": [
+            "Next.js",
+            "React",
+            "Node.js",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudOrbit",
+              "role": "Software Engineer II",
+              "location": "",
+              "startDate": "Mar 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped multi-tenant billing portal serving 450 enterprise customers."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.E. Information Technology",
+              "field": "",
+              "year": "2020",
+              "grade": ""
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "DocuSync",
+              "techStack": "Next.js, Supabase",
+              "link": "",
+              "bullets": [
+                "Real-time collaborative document workspace with role-based permissions."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:55:33.623Z",
+        "updatedAt": "2026-12-14T05:55:33.623Z"
+      },
+      {
+        "id": "rbv_1797227730795",
+        "label": "Imported - ananya resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Ananya Sharma",
+          "headline": "",
+          "email": "ananya.sharma.test@example.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru, India",
+          "website": "",
+          "linkedin": "https://linkedin.com/in/ananya-test",
+          "github": "https://github.com/ananya-test",
+          "summary": "Backend engineer with 6 years building distributed payment APIs handling 12,000 RPS.",
+          "skills": [
+            "TypeScript",
+            "Go",
+            "PostgreSQL",
+            "Redis",
+            "Kubernetes",
+            "AWS"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "FinScale Systems",
+              "role": "Staff Engineer",
+              "location": "",
+              "startDate": "Jan 2022",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Reduced API latency by 42% using Redis cluster and Go microservices.",
+                "Mentored 8 engineers across payments and ledger teams."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "NIT Surathkal",
+              "degree": "B.Tech Computer Science",
+              "field": "",
+              "year": "2019",
+              "grade": "CGPA: 8.9/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "FastLedger",
+              "techStack": "Go, PostgreSQL",
+              "link": "",
+              "bullets": [
+                "Built idempotent double-entry ledger engine with 99.99% uptime."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:55:30.812Z",
+        "updatedAt": "2026-12-14T05:55:30.812Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T05:55:27.985Z",
+        "updatedAt": "2026-12-14T05:55:27.985Z"
+      }
+    ],
+    "f383ad87-ba5e-41e0-b3ec-a01df6603f7d": [
+      {
+        "id": "rbv_1797228353919",
+        "label": "Imported - vikram resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Vikram Nair",
+          "headline": "",
+          "email": "vikram.nair.test@example.com",
+          "phone": "+91 9123456789",
+          "location": "Chennai, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Product-minded engineer shipping Next.js and PostgreSQL SaaS platforms.",
+          "skills": [
+            "Next.js",
+            "React",
+            "Node.js",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudOrbit",
+              "role": "Software Engineer II",
+              "location": "",
+              "startDate": "Mar 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped multi-tenant billing portal serving 450 enterprise customers."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.E. Information Technology",
+              "field": "",
+              "year": "2020",
+              "grade": ""
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "DocuSync",
+              "techStack": "Next.js, Supabase",
+              "link": "",
+              "bullets": [
+                "Real-time collaborative document workspace with role-based permissions."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:05:53.936Z",
+        "updatedAt": "2026-12-14T06:05:53.936Z"
+      },
+      {
+        "id": "rbv_1797228351532",
+        "label": "Imported - ananya resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Ananya Sharma",
+          "headline": "",
+          "email": "ananya.sharma.test@example.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru, India",
+          "website": "",
+          "linkedin": "https://linkedin.com/in/ananya-test",
+          "github": "https://github.com/ananya-test",
+          "summary": "Backend engineer with 6 years building distributed payment APIs handling 12,000 RPS.",
+          "skills": [
+            "TypeScript",
+            "Go",
+            "PostgreSQL",
+            "Redis",
+            "Kubernetes",
+            "AWS"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "FinScale Systems",
+              "role": "Staff Engineer",
+              "location": "",
+              "startDate": "Jan 2022",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Reduced API latency by 42% using Redis cluster and Go microservices.",
+                "Mentored 8 engineers across payments and ledger teams."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "NIT Surathkal",
+              "degree": "B.Tech Computer Science",
+              "field": "",
+              "year": "2019",
+              "grade": "CGPA: 8.9/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "FastLedger",
+              "techStack": "Go, PostgreSQL",
+              "link": "",
+              "bullets": [
+                "Built idempotent double-entry ledger engine with 99.99% uptime."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:05:51.549Z",
+        "updatedAt": "2026-12-14T06:05:51.549Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:05:47.792Z",
+        "updatedAt": "2026-12-14T06:05:47.792Z"
+      }
+    ],
+    "1cd8592a-2027-448c-b7b5-e571a0ae0ff9": [],
+    "3fd42917-fb16-4170-8aab-e9bdd5362eba": [
+      {
+        "id": "rbv_1797228962782",
+        "label": "Imported - vikram resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Vikram Nair",
+          "headline": "",
+          "email": "vikram.nair.test@example.com",
+          "phone": "+91 9123456789",
+          "location": "Chennai, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Product-minded engineer shipping Next.js and PostgreSQL SaaS platforms.",
+          "skills": [
+            "Next.js",
+            "React",
+            "Node.js",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudOrbit",
+              "role": "Software Engineer II",
+              "location": "",
+              "startDate": "Mar 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped multi-tenant billing portal serving 450 enterprise customers."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.E. Information Technology",
+              "field": "",
+              "year": "2020",
+              "grade": ""
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "DocuSync",
+              "techStack": "Next.js, Supabase",
+              "link": "",
+              "bullets": [
+                "Real-time collaborative document workspace with role-based permissions."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:16:02.798Z",
+        "updatedAt": "2026-12-14T06:16:02.798Z"
+      },
+      {
+        "id": "rbv_1797228959845",
+        "label": "Imported - ananya resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Ananya Sharma",
+          "headline": "",
+          "email": "ananya.sharma.test@example.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru, India",
+          "website": "",
+          "linkedin": "https://linkedin.com/in/ananya-test",
+          "github": "https://github.com/ananya-test",
+          "summary": "Backend engineer with 6 years building distributed payment APIs handling 12,000 RPS.",
+          "skills": [
+            "TypeScript",
+            "Go",
+            "PostgreSQL",
+            "Redis",
+            "Kubernetes",
+            "AWS"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "FinScale Systems",
+              "role": "Staff Engineer",
+              "location": "",
+              "startDate": "Jan 2022",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Reduced API latency by 42% using Redis cluster and Go microservices.",
+                "Mentored 8 engineers across payments and ledger teams."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "NIT Surathkal",
+              "degree": "B.Tech Computer Science",
+              "field": "",
+              "year": "2019",
+              "grade": "CGPA: 8.9/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "FastLedger",
+              "techStack": "Go, PostgreSQL",
+              "link": "",
+              "bullets": [
+                "Built idempotent double-entry ledger engine with 99.99% uptime."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:15:59.863Z",
+        "updatedAt": "2026-12-14T06:15:59.863Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Original Master Role",
+        "resume": {
+          "fullName": "Master Owner Original",
+          "headline": "Original Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Remote",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Master summary that must remain untouched.",
+          "skills": [
+            "MasterSkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:15:57.334Z",
+        "updatedAt": "2026-12-14T06:15:57.334Z"
+      }
+    ],
+    "b54faab5-a497-4936-a5bf-ce87dbb47ae9": [
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Full Stack Software Engineer",
+        "resume": {
+          "fullName": "Aarav Menon",
+          "headline": "Full Stack Software Engineer",
+          "email": "aarav@example.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Full stack engineer with 4 years building React, TypeScript, Node.js, PostgreSQL systems.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Python"
+          ],
+          "experience": [
+            {
+              "id": "exp1",
+              "company": "BuildFast",
+              "role": "Software Engineer",
+              "location": "Remote",
+              "startDate": "2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Built React + Node.js APIs."
+              ]
+            }
+          ],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:33:24.873Z",
+        "updatedAt": "2026-12-14T06:33:24.873Z"
+      }
+    ],
+    "92f51e91-a509-4555-8dc1-3c6e6539b1f0": [
+      {
+        "id": "rbv_1797230069337",
+        "label": "Imported - vikram resume",
+        "targetRole": "Full Stack Engineer",
+        "resume": {
+          "fullName": "Vikram Nair",
+          "headline": "Full Stack Engineer",
+          "email": "vikram.nair.test@example.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Product-focused Full Stack Engineer shipping React, Next.js & Node.js products.",
+          "skills": [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudOrbit",
+              "role": "Software Engineer II",
+              "location": "",
+              "startDate": "Mar 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped multi-tenant billing portal in React and TypeScript."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.E. Information Technology",
+              "field": "",
+              "year": "2020",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:34:29.351Z",
+        "updatedAt": "2026-12-14T06:34:29.351Z"
+      },
+      {
+        "id": "rbv_1797230062189",
+        "label": "Imported - priya wordstyle",
+        "targetRole": "Senior Frontend Developer",
+        "resume": {
+          "fullName": "Priya Nair",
+          "headline": "Senior Frontend Developer",
+          "email": "priya.nair@example.com",
+          "phone": "",
+          "location": "Bengaluru, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Frontend architect with 6 years shipping React and TypeScript apps.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Next.js",
+            "Tailwind CSS",
+            "GraphQL"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "FinStack",
+              "role": "Lead UI Engineer",
+              "location": "",
+              "startDate": "Jan 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Built Next.js dashboard serving 200k daily users."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech CSE",
+              "field": "",
+              "year": "2018",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:34:22.202Z",
+        "updatedAt": "2026-12-14T06:34:22.202Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Full Stack Software Engineer",
+        "resume": {
+          "fullName": "Aarav Menon",
+          "headline": "Full Stack Software Engineer",
+          "email": "aarav@example.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Full stack engineer with 4 years building React, TypeScript, Node.js, PostgreSQL systems.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Python"
+          ],
+          "experience": [
+            {
+              "id": "exp1",
+              "company": "BuildFast",
+              "role": "Software Engineer",
+              "location": "Remote",
+              "startDate": "2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Built React + Node.js APIs."
+              ]
+            }
+          ],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:34:13.558Z",
+        "updatedAt": "2026-12-14T06:34:13.558Z"
+      }
+    ],
+    "493a6f12-d252-4579-a773-a2c16aa5417e": [
+      {
+        "id": "rbv_1797231102744",
+        "label": "Imported - meera cv",
+        "targetRole": "Backend Platform Engineer",
+        "resume": {
+          "fullName": "Meera Krishnan",
+          "headline": "Backend Platform Engineer",
+          "email": "meera.k@example.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Systems engineer focused on Node.js, TypeScript, and PostgreSQL reliability.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Docker",
+            "AWS",
+            "React"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudGrid",
+              "role": "Senior Engineer",
+              "location": "",
+              "startDate": "Jan 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Scaled job ingestion pipeline processing 1M events/day."
+              ]
+            }
+          ],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Backend Platform Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:51:42.756Z",
+        "updatedAt": "2026-12-14T06:51:42.756Z"
+      },
+      {
+        "id": "rbv_1797231091814",
+        "label": "Imported - karthik 18projects",
+        "targetRole": "Principal Full Stack Engineer",
+        "resume": {
+          "fullName": "Karthik Subramanian",
+          "headline": "Principal Full Stack Engineer",
+          "email": "karthik.sub@example.com",
+          "phone": "+91 9840012345",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Engineering leader building cloud-native web apps with React, Node.js, and PostgreSQL.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL",
+            "Docker",
+            "AWS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "Project Alpha 1",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "Project Alpha 2",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_3",
+              "name": "Project Alpha 3",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_4",
+              "name": "Project Alpha 4",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_5",
+              "name": "Project Alpha 5",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_6",
+              "name": "Project Alpha 6",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_7",
+              "name": "Project Alpha 7",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_8",
+              "name": "Project Alpha 8",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_9",
+              "name": "Project Alpha 9",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_10",
+              "name": "Project Alpha 10",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_11",
+              "name": "Project Alpha 11",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_12",
+              "name": "Project Alpha 12",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_13",
+              "name": "Project Alpha 13",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_14",
+              "name": "Project Alpha 14",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_15",
+              "name": "Project Alpha 15",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_16",
+              "name": "Project Alpha 16",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_17",
+              "name": "Project Alpha 17",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_18",
+              "name": "Project Alpha 18",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Principal Full Stack Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:51:31.830Z",
+        "updatedAt": "2026-12-14T06:51:31.830Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Master Role",
+        "resume": {
+          "fullName": "Original Master Owner",
+          "headline": "Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Mumbai",
+          "summary": "Master summary that must stay strictly isolated.",
+          "skills": [
+            "MasterOnlySkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "OldMasterCo",
+          "targetRole": "Master",
+          "body": "Old master cover letter must never bleed into uploaded version"
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:51:28.081Z",
+        "updatedAt": "2026-12-14T06:51:28.081Z"
+      }
+    ],
+    "253b9462-9ab5-45ef-82c7-0b6e944e0c62": [
+      {
+        "id": "rbv_1797231145452",
+        "label": "Imported - Sowbarnika resume",
+        "targetRole": "Software Engineering | Cloud Computing Enthusiast",
+        "resume": {
+          "fullName": "SOWBARNIKA R",
+          "headline": "Software Engineering | Cloud Computing Enthusiast",
+          "email": "sowbi04ravichandran@gmail.com",
+          "phone": "+91 8220536409",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "",
+          "skills": [
+            "Java",
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "React.js",
+            "Database",
+            "MySQL",
+            "Cloud & Development: Cloud Computing",
+            "Amazon Web Services(Basics)",
+            "Git",
+            "Visual Studio Code",
+            "CORE STRENGTH",
+            "Analytical Thinking",
+            "Team Collaboration",
+            "Adaptability",
+            "Quick Learning"
+          ],
+          "experience": [],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Computer Science and Engineering | 2023",
+              "degree": "Bachelor of Engineering (B.E.)",
+              "field": "",
+              "year": "",
+              "grade": ""
+            },
+            {
+              "id": "edu_imp_2",
+              "institution": "Erode",
+              "degree": "Nandha Engineering College",
+              "field": "",
+              "year": "",
+              "grade": "CGPA: 8.2/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "1. Salon and Spa Booking System",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "–",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_3",
+              "name": "MERN Stack",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "Developed a web application to manage appointments, customer bookings, and services.",
+                "",
+                "Built responsive interfaces and integrated backend functionality.",
+                "Implemented appointment and customer booking workflows to organize salon and spa services.",
+                "Applied component",
+                "",
+                "based web development concepts to create responsive user interfaces."
+              ]
+            },
+            {
+              "id": "proj_imp_4",
+              "name": "2. Exp",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_5",
+              "name": "iry Management System",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "Developed an application to monitor product expiry for an ice cream shop.",
+                "Designed to reduce wastage through timely expiry tracking and notifications.",
+                "Organized product details and expiry information to support systematic tracki",
+                "ng of items.",
+                "Focused on timely identification of products approaching expiry to help minimize avoidable wastage."
+              ]
+            },
+            {
+              "id": "proj_imp_6",
+              "name": "3. Arduino",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                ""
+              ]
+            },
+            {
+              "id": "proj_imp_7",
+              "name": "Based Smart Medicine Alarm System for Medication Adherence",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "Developed an Arduino",
+                ""
+              ]
+            },
+            {
+              "id": "proj_imp_8",
+              "name": "based prototype focused on medicine identifica",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_9",
+              "name": "tion and detection using embedded hardware and programmed",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "control logic.",
+                "Integrated the Arduino platform with sensing/detection components to identify medicine",
+                "",
+                "related inputs and provide system responses.",
+                "Applied embedded programming and logical decisi"
+              ]
+            },
+            {
+              "id": "proj_imp_10",
+              "name": "on",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "",
+                "making to support automated medicine detection.",
+                "Worked with hardware interfacing and sensing/detection components for real",
+                "",
+                "time system responses."
+              ]
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#047857",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ],
+          "density": "airy",
+          "hiddenSections": []
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineering | Cloud Computing Enthusiast",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T06:52:25.471Z",
+        "updatedAt": "2026-12-14T06:52:25.471Z"
+      }
+    ],
+    "f5d5704d-2cba-4469-9f3d-cb474d82cf94": [
+      {
+        "id": "rbv_active_test",
+        "label": "Active Target Resume",
+        "targetRole": "Staff Platform Architect",
+        "resume": {
+          "fullName": "Nandini Rao",
+          "headline": "Staff Platform Architect",
+          "email": "nandini.rao@example.com",
+          "phone": "+91 9876500001",
+          "location": "Hyderabad, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Platform architect scaling Node.js and Kubernetes.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "Kubernetes",
+            "AWS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Staff Platform Architect",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T07:51:47.316Z",
+        "updatedAt": "2026-12-14T07:51:47.316Z"
+      }
+    ],
+    "593f5646-4692-4a9f-9015-72e1eb085d93": [
+      {
+        "id": "rbv_1797234726585",
+        "label": "Imported - meera cv",
+        "targetRole": "Backend Platform Engineer",
+        "resume": {
+          "fullName": "Meera Krishnan",
+          "headline": "Backend Platform Engineer",
+          "email": "meera.k@example.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Systems engineer focused on Node.js, TypeScript, and PostgreSQL reliability.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Docker",
+            "AWS",
+            "React"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "CloudGrid",
+              "role": "Senior Engineer",
+              "location": "",
+              "startDate": "Jan 2021",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Scaled job ingestion pipeline processing 1M events/day."
+              ]
+            }
+          ],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Backend Platform Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T07:52:06.597Z",
+        "updatedAt": "2026-12-14T07:52:06.597Z"
+      },
+      {
+        "id": "rbv_1797234715592",
+        "label": "Imported - karthik 18projects",
+        "targetRole": "Principal Full Stack Engineer",
+        "resume": {
+          "fullName": "Karthik Subramanian",
+          "headline": "Principal Full Stack Engineer",
+          "email": "karthik.sub@example.com",
+          "phone": "+91 9840012345",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Engineering leader building cloud-native web apps with React, Node.js, and PostgreSQL.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL",
+            "Docker",
+            "AWS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "Project Alpha 1",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "Project Alpha 2",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_3",
+              "name": "Project Alpha 3",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_4",
+              "name": "Project Alpha 4",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_5",
+              "name": "Project Alpha 5",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_6",
+              "name": "Project Alpha 6",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_7",
+              "name": "Project Alpha 7",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_8",
+              "name": "Project Alpha 8",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_9",
+              "name": "Project Alpha 9",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_10",
+              "name": "Project Alpha 10",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_11",
+              "name": "Project Alpha 11",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_12",
+              "name": "Project Alpha 12",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_13",
+              "name": "Project Alpha 13",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_14",
+              "name": "Project Alpha 14",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_15",
+              "name": "Project Alpha 15",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_16",
+              "name": "Project Alpha 16",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_17",
+              "name": "Project Alpha 17",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_18",
+              "name": "Project Alpha 18",
+              "techStack": "TypeScript, React, Node.js",
+              "link": "",
+              "bullets": []
+            }
+          ],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Principal Full Stack Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T07:51:55.607Z",
+        "updatedAt": "2026-12-14T07:51:55.607Z"
+      },
+      {
+        "id": "rbv_default",
+        "label": "Master Resume",
+        "targetRole": "Master Role",
+        "resume": {
+          "fullName": "Original Master Owner",
+          "headline": "Master Role",
+          "email": "master@example.com",
+          "phone": "",
+          "location": "Mumbai",
+          "summary": "Master summary that must stay strictly isolated.",
+          "skills": [
+            "MasterOnlySkill"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "OldMasterCo",
+          "targetRole": "Master",
+          "body": "Old master cover letter must never bleed into uploaded version"
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T07:51:53.289Z",
+        "updatedAt": "2026-12-14T07:51:53.289Z"
+      }
+    ],
+    "unit_owner_1797236718492": [],
+    "106eaa03-b98e-49e1-8b84-a1e540fc88de": [
+      {
+        "id": "rbv_1797236726959",
+        "label": "Imported - Sowbarnika Resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Sowbarnika R",
+          "headline": "Software Engineer",
+          "email": "sowbarnika.test@example.com",
+          "phone": "",
+          "location": "Coimbatore, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Dedicated software developer building accessible React, Node.js, and Python applications.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "Python",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "TechNova Solutions",
+              "role": "Junior Developer",
+              "location": "",
+              "startDate": "Jun 2022",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped REST APIs and UI components in TypeScript and React."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "PSG College of Technology",
+              "degree": "B.E. Computer Science",
+              "field": "",
+              "year": "2022",
+              "grade": "CGPA: 8.8/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "Smart Health Portal",
+              "techStack": "React, Node.js, PostgreSQL",
+              "link": "",
+              "bullets": [
+                "Built patient appointment scheduler reducing wait times by 35%.",
+                "Integrated role-based dashboard for doctors and clinic admins"
+              ]
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "E-Commerce Analytics",
+              "techStack": "Python, FastAPI",
+              "link": "",
+              "bullets": [
+                "Designed real-time sales cohort pipeline."
+              ]
+            }
+          ],
+          "certifications": [],
+          "customSections": [
+            {
+              "id": "csec_1",
+              "heading": "CORE STRENGTH",
+              "items": [
+                "Problem solving and rapid root-cause debugging across distributed APIs.",
+                "Cross-functional team collaboration and clear technical documentation"
+              ]
+            }
+          ],
+          "sectionOrderPreserved": [
+            "SUMMARY",
+            "CORE STRENGTH",
+            "TECHNICAL SKILLS",
+            "PROJECTS",
+            "EXPERIENCE",
+            "EDUCATION"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ],
+          "density": "balanced",
+          "hiddenSections": []
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "originalFile": {
+          "fileId": "orig_4a0df9c0b4aa40b4",
+          "fileName": "Sowbarnika_Resume.pdf",
+          "fileType": "pdf",
+          "mimeType": "application/pdf",
+          "byteSize": 917,
+          "sha256": "d63dffa587487d33c5b8e045d72a5e79c6f86d2af1e4f4b1ec7aad85b5fc9c90",
+          "uploadedAt": "2026-12-14T08:25:26.385Z"
+        },
+        "createdAt": "2026-12-14T08:25:27.014Z",
+        "updatedAt": "2026-12-14T08:25:27.014Z"
+      }
+    ],
+    "unit_owner_1797236793094": [],
+    "791fed1f-6478-4151-9ea6-a72a8c27f2a3": [
+      {
+        "id": "rbv_1797236823656",
+        "label": "Imported - Sowbarnika Resume (2)",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Sowbarnika R",
+          "headline": "Software Engineer",
+          "email": "sowbarnika.docx@example.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Project",
+            "Stack",
+            "SkillBridge",
+            "Next.js"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": [],
+          "customSections": [
+            {
+              "id": "csec_1",
+              "heading": "CORE STRENGTH",
+              "items": [
+                "Structured debugging and UI accessibility engineering"
+              ]
+            }
+          ],
+          "sectionOrderPreserved": [
+            "CORE STRENGTH",
+            "TECHNICAL SKILLS"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ],
+          "density": "balanced",
+          "hiddenSections": []
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "originalFile": {
+          "fileId": "orig_51b20fb16ac04645",
+          "fileName": "Sowbarnika_Resume.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7697,
+          "sha256": "3eebf040b2cd0b839a3ce913e32f91470447cac5f43eb9b8916628c8d5ca2001",
+          "uploadedAt": "2026-12-14T08:27:03.211Z"
+        },
+        "createdAt": "2026-12-14T08:27:03.724Z",
+        "updatedAt": "2026-12-14T08:27:03.724Z"
+      },
+      {
+        "id": "rbv_1797236801578",
+        "label": "Imported - Sowbarnika Resume",
+        "targetRole": "Software Engineer",
+        "resume": {
+          "fullName": "Sowbarnika R",
+          "headline": "Software Engineer",
+          "email": "sowbarnika.test@example.com",
+          "phone": "",
+          "location": "Coimbatore, India",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Dedicated software developer building accessible React, Node.js, and Python applications.",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "Python",
+            "PostgreSQL",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "TechNova Solutions",
+              "role": "Junior Developer",
+              "location": "",
+              "startDate": "Jun 2022",
+              "endDate": "Present",
+              "current": true,
+              "bullets": [
+                "Shipped REST APIs and UI components in TypeScript and React."
+              ]
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "PSG College of Technology",
+              "degree": "B.E. Computer Science",
+              "field": "",
+              "year": "2022",
+              "grade": "CGPA: 8.8/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "Smart Health Portal",
+              "techStack": "React, Node.js, PostgreSQL",
+              "link": "",
+              "bullets": [
+                "Built patient appointment scheduler reducing wait times by 35%.",
+                "Integrated role-based dashboard for doctors and clinic admins"
+              ]
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "E-Commerce Analytics",
+              "techStack": "Python, FastAPI",
+              "link": "",
+              "bullets": [
+                "Designed real-time sales cohort pipeline."
+              ]
+            }
+          ],
+          "certifications": [],
+          "customSections": [
+            {
+              "id": "csec_1",
+              "heading": "CORE STRENGTH",
+              "items": [
+                "Problem solving and rapid root-cause debugging across distributed APIs.",
+                "Cross-functional team collaboration and clear technical documentation"
+              ]
+            }
+          ],
+          "sectionOrderPreserved": [
+            "SUMMARY",
+            "CORE STRENGTH",
+            "TECHNICAL SKILLS",
+            "PROJECTS",
+            "EXPERIENCE",
+            "EDUCATION"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ],
+          "density": "balanced",
+          "hiddenSections": []
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineer",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "createdAt": "2026-12-14T08:26:41.648Z",
+        "updatedAt": "2026-12-14T08:26:59.292Z"
+      }
+    ],
+    "17c172b5-a063-4698-aee7-358d3d692915": [
+      {
+        "id": "rbv_cr_9949122",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_9949122@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:52:29.805Z",
+        "updatedAt": "2026-12-14T14:52:29.805Z"
+      },
+      {
+        "id": "rbv_up_9949122",
+        "label": "Uploaded Resume PNG",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_9949122@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:52:29.783Z",
+        "updatedAt": "2026-12-14T14:52:29.783Z"
+      }
+    ],
+    "b74f232a-fcbf-4f9e-bc4d-444930730b79": [
+      {
+        "id": "rbv_cr_0033714",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0033714@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:53:54.184Z",
+        "updatedAt": "2026-12-14T14:53:56.028Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0033714",
+        "label": "Uploaded Resume PNG",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0033714@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:53:54.171Z",
+        "updatedAt": "2026-12-14T14:53:57.466Z"
+      }
+    ],
+    "894e89ff-d563-4516-82df-ee877c9a3abf": [
+      {
+        "id": "rbv_cr_0088826",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0088826@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:54:49.360Z",
+        "updatedAt": "2026-12-14T14:54:51.206Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0088826",
+        "label": "Uploaded Resume PNG",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0088826@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:54:49.342Z",
+        "updatedAt": "2026-12-14T14:54:51.679Z"
+      }
+    ],
+    "2edd525f-d8bb-4adc-ab75-a1dc890ab245": [
+      {
+        "id": "rbv_cr_0165030",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0165030@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:56:05.596Z",
+        "updatedAt": "2026-12-14T14:56:08.167Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0165030",
+        "label": "Uploaded Resume PNG",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0165030@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:56:05.578Z",
+        "updatedAt": "2026-12-14T14:56:08.614Z"
+      }
+    ],
+    "fe083033-0ffc-446f-97b0-99418a5922ab": [
+      {
+        "id": "rbv_cr_0200495",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0200495@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:56:40.983Z",
+        "updatedAt": "2026-12-14T14:56:43.372Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0200495",
+        "label": "Uploaded Resume PNG",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0200495@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:56:40.969Z",
+        "updatedAt": "2026-12-14T14:56:43.811Z"
+      }
+    ],
+    "ed006aa2-bba7-4964-ad11-f32e31819ac1": [
+      {
+        "id": "rbv_cr_0297130",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0297130@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:58:17.949Z",
+        "updatedAt": "2026-12-14T14:58:20.845Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0297130",
+        "label": "Uploaded Resume DOCX",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0297130@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_c5daa8801ef4443b",
+          "fileName": "uploaded_0297130.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7438,
+          "sha256": "d20f683190e520816872cee9f3835ca0541c0d5f237b1f845db26da58b37561e",
+          "uploadedAt": "2026-12-14T14:58:17.910Z"
+        },
+        "createdAt": "2026-12-14T14:58:17.931Z",
+        "updatedAt": "2026-12-14T14:58:21.290Z"
+      }
+    ],
+    "e6ceeacd-2142-4e34-a872-2ed55fa25a75": [
+      {
+        "id": "rbv_cr_0371301",
+        "label": "Created Frontend Focus",
+        "targetRole": "Frontend Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Frontend Engineer",
+          "email": "conn_0371301@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Remote",
+          "summary": "Frontend React Tailwind developer.",
+          "skills": [
+            "React",
+            "JavaScript",
+            "Tailwind CSS",
+            "HTML",
+            "CSS"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "clean-executive",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "createdAt": "2026-12-14T14:59:31.954Z",
+        "updatedAt": "2026-12-14T14:59:34.699Z",
+        "targetJobDescription": ""
+      },
+      {
+        "id": "rbv_up_0371301",
+        "label": "Uploaded Resume DOCX",
+        "targetRole": "Full Stack TypeScript Engineer",
+        "resume": {
+          "fullName": "Connected Tester",
+          "headline": "Full Stack TypeScript Engineer",
+          "email": "conn_0371301@gmail.com",
+          "phone": "+91 9876543210",
+          "location": "Bengaluru",
+          "summary": "Built TypeScript React Next.js apps.",
+          "skills": [
+            "TypeScript",
+            "React",
+            "Next.js",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "experience": [],
+          "education": [],
+          "projects": [],
+          "certifications": []
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_3725bd52ac964018",
+          "fileName": "uploaded_0371301.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7437,
+          "sha256": "5c099e44d117ace7e138b9f440a52503c86476786c545aabb02bd88ce6fe26e3",
+          "uploadedAt": "2026-12-14T14:59:31.919Z"
+        },
+        "createdAt": "2026-12-14T14:59:31.939Z",
+        "updatedAt": "2026-12-14T14:59:35.146Z"
+      }
+    ],
+    "d59af962-f4fc-470d-a4ec-13f081111e7d": [
+      {
+        "id": "rbv_qa_9625157",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_9625157@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_1b3c44e826384f84",
+          "fileName": "priya_9625157.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7546,
+          "sha256": "8e8a2cc8ff3b3fe14cb92ce4a7d18aa5b93c52112af640322fcb201d008030e4",
+          "uploadedAt": "2026-12-15T10:13:47.564Z"
+        },
+        "createdAt": "2026-12-15T10:13:47.662Z",
+        "updatedAt": "2026-12-15T10:13:47.662Z"
+      }
+    ],
+    "65335753-62bf-4e30-955a-eb44a508d3d3": [
+      {
+        "id": "rbv_qa_9719459",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_9719459@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_bdb61efef0494c74",
+          "fileName": "priya_9719459.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7546,
+          "sha256": "87dd7d7447569da02518ea669a4b639719d2d8e6a99b9896b4f6e46ab13eea8b",
+          "uploadedAt": "2026-12-15T10:15:20.962Z"
+        },
+        "createdAt": "2026-12-15T10:15:21.057Z",
+        "updatedAt": "2026-12-15T10:15:21.057Z"
+      }
+    ],
+    "26d92a58-7a8b-4ed3-86a2-2aad91460ac6": [
+      {
+        "id": "rbv_qa_9763754",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_9763754@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_88c62c0b98654d53",
+          "fileName": "priya_9763754.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7552,
+          "sha256": "333413fd77f45db6b710f0d72e16b1e03d6a0aac4711d1df371d7709394c5d78",
+          "uploadedAt": "2026-12-15T10:16:05.542Z"
+        },
+        "createdAt": "2026-12-15T10:16:05.638Z",
+        "updatedAt": "2026-12-15T10:16:05.638Z"
+      }
+    ],
+    "c120e9f6-76a9-4a06-82ed-ab166aa67805": [
+      {
+        "id": "rbv_qa_9857933",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_9857933@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_0110ff43d30c456a",
+          "fileName": "priya_9857933.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7552,
+          "sha256": "fb3104d62cbe7109d3bedeacfcf2d6768681592bdc36348fc270542e56188539",
+          "uploadedAt": "2026-12-15T10:17:39.157Z"
+        },
+        "createdAt": "2026-12-15T10:17:39.232Z",
+        "updatedAt": "2026-12-15T10:17:39.232Z"
+      }
+    ],
+    "2be33fc2-c989-46ff-a6d9-7f8a1d8ead7f": [
+      {
+        "id": "rbv_qa_0079530",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_0079530@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_adc2e8c30457404c",
+          "fileName": "priya_0079530.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7546,
+          "sha256": "09177f31db0987cdc93e4f3c34755957080faf471d453c5dc5a51f5275e6bfa0",
+          "uploadedAt": "2026-12-15T10:21:22.560Z"
+        },
+        "createdAt": "2026-12-15T10:21:22.688Z",
+        "updatedAt": "2026-12-15T10:21:22.688Z"
+      }
+    ],
+    "d9e2a595-731b-457b-a6a3-87d86bf21445": [
+      {
+        "id": "rbv_qa_0635709",
+        "label": "Priya Uploaded DOCX",
+        "targetRole": "Backend TypeScript Engineer",
+        "resume": {
+          "fullName": "Priya Sharma",
+          "headline": "Backend TypeScript Engineer",
+          "email": "qa_0635709@gmail.com",
+          "phone": "",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "Built Node.js microservices and PostgreSQL APIs.",
+          "skills": [
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Redis",
+            "Docker"
+          ],
+          "experience": [
+            {
+              "id": "exp_imp_1",
+              "company": "Acme Systems",
+              "role": "Backend Engineer",
+              "location": "",
+              "startDate": "2022",
+              "endDate": "2026",
+              "current": false,
+              "bullets": []
+            }
+          ],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Anna University",
+              "degree": "B.Tech",
+              "field": "Computer Science",
+              "year": "2022",
+              "grade": ""
+            }
+          ],
+          "projects": [],
+          "certifications": [],
+          "customSections": [],
+          "sectionOrderPreserved": [
+            "Summary",
+            "Skills",
+            "Experience",
+            "Education"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#4f46e5",
+          "fontId": "inter",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "education",
+            "projects",
+            "certifications"
+          ]
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "",
+          "body": ""
+        },
+        "originalFile": {
+          "fileId": "orig_e55c783995de49cc",
+          "fileName": "priya_0635709.docx",
+          "fileType": "docx",
+          "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "byteSize": 7552,
+          "sha256": "c845d68cb49e5f00e4f775f860c455b7221e0baf179dc49d314c920c1ae79c09",
+          "uploadedAt": "2026-12-15T10:30:38.061Z"
+        },
+        "createdAt": "2026-12-15T10:30:38.176Z",
+        "updatedAt": "2026-12-15T10:30:38.176Z"
+      }
+    ],
+    "2ddc5e85-edbb-4e90-adb0-23965a77a537": [
+      {
+        "id": "rbv_1797331226203",
+        "label": "Imported - Sowbarnika resume",
+        "targetRole": "Software Engineering | Cloud Computing Enthusiast",
+        "resume": {
+          "fullName": "SOWBARNIKA R",
+          "headline": "Software Engineering | Cloud Computing Enthusiast",
+          "email": "sowbi04ravichandran@gmail.com",
+          "phone": "+91 8220536409",
+          "location": "",
+          "website": "",
+          "linkedin": "",
+          "github": "",
+          "summary": "",
+          "skills": [
+            "Java",
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "React.js",
+            "Database",
+            "MySQL",
+            "Cloud & Development: Cloud Computing",
+            "Amazon Web Services(Basics)",
+            "Git",
+            "Visual Studio Code"
+          ],
+          "experience": [],
+          "education": [
+            {
+              "id": "edu_imp_1",
+              "institution": "Computer Science and Engineering | 2023",
+              "degree": "Bachelor of Engineering (B.E.)",
+              "field": "",
+              "year": "",
+              "grade": ""
+            },
+            {
+              "id": "edu_imp_2",
+              "institution": "Erode",
+              "degree": "Nandha Engineering College",
+              "field": "",
+              "year": "",
+              "grade": "CGPA: 8.2/10"
+            }
+          ],
+          "projects": [
+            {
+              "id": "proj_imp_1",
+              "name": "1. Salon and Spa Booking System",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_2",
+              "name": "MERN Stack",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "Developed a web application to manage appointments, customer bookings, and services.",
+                "Built responsive interfaces and integrated backend functionality.",
+                "Implemented appointment and customer booking workflows to organize salon and spa services.",
+                "Applied component",
+                "based web development concepts to create responsive user interfaces."
+              ]
+            },
+            {
+              "id": "proj_imp_3",
+              "name": "2. Exp",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "iry Management System",
+                "Developed an application to monitor product expiry for an ice cream shop.",
+                "Designed to reduce wastage through timely expiry tracking and notifications.",
+                "Organized product details and expiry information to support systematic tracki",
+                "ng of items.",
+                "Focused on timely identification of products approaching expiry to help minimize avoidable wastage."
+              ]
+            },
+            {
+              "id": "proj_imp_4",
+              "name": "3. Arduino",
+              "techStack": "",
+              "link": "",
+              "bullets": []
+            },
+            {
+              "id": "proj_imp_5",
+              "name": "Based Smart Medicine Alarm System for Medication Adherence",
+              "techStack": "",
+              "link": "",
+              "bullets": [
+                "Developed an Arduino",
+                "based prototype focused on medicine identifica",
+                "tion and detection using embedded hardware and programmed",
+                "control logic.",
+                "Integrated the Arduino platform with sensing/detection components to identify medicine",
+                "related inputs and provide system responses.",
+                "Applied embedded programming and logical decisi",
+                "on",
+                "making to support automated medicine detection.",
+                "Worked with hardware interfacing and sensing/detection components for real",
+                "time system responses."
+              ]
+            }
+          ],
+          "certifications": [],
+          "customSections": [
+            {
+              "id": "csec_1",
+              "heading": "INTERNSHIP EXPERIENCE",
+              "items": [
+                "Mach",
+                "ine Learning Intern",
+                "Oodugatech",
+                "Learned data preprocessing, model development, and practical machine learning concepts.",
+                "Applied data preprocessing techniques to prepare datasets for machine learning workflows.",
+                "Gained practical exposure to model deve",
+                "lopment and machine learning concepts through internship tasks.",
+                "Cloud Computing Intern",
+                "Cognisive",
+                "Gained exposure to cloud service models, cloud platforms, and deployment fundamentals.",
+                "Studied cloud service models and the fundamentals of cloud platf",
+                "orm usage.",
+                "Developed practical understanding of deployment concepts and cloud",
+                "based application workflows."
+              ]
+            },
+            {
+              "id": "csec_2",
+              "heading": "CORE STRENGTH",
+              "items": [
+                "Analytical Thinking, Team Collaboration, Adaptability, Quick Learning"
+              ]
+            }
+          ],
+          "sectionOrderPreserved": [
+            "EDUCATION",
+            "INTERNSHIP EXPERIENCE",
+            "PROJECTS",
+            "TECHNICAL SKILLS",
+            "CORE STRENGTH"
+          ]
+        },
+        "design": {
+          "templateId": "classic-ats",
+          "accentColor": "#047857",
+          "fontId": "calibri",
+          "sectionOrder": [
+            "summary",
+            "experience",
+            "skills",
+            "projects",
+            "education",
+            "certifications"
+          ],
+          "density": "airy",
+          "hiddenSections": []
+        },
+        "coverLetter": {
+          "recipientName": "Hiring Manager",
+          "companyName": "",
+          "targetRole": "Software Engineering | Cloud Computing Enthusiast",
+          "body": ""
+        },
+        "targetJobDescription": "",
+        "originalFile": {
+          "fileId": "orig_65da2f5ade0845c7",
+          "fileName": "Sowbarnika resume.pdf",
+          "fileType": "pdf",
+          "mimeType": "application/pdf",
+          "byteSize": 207482,
+          "sha256": "bca4bdbe970e96182992f5456b0ab1d7c1b1d8b55d3ad35d61c7d89cdfdb5d99",
+          "uploadedAt": "2026-12-15T10:40:20.482Z"
+        },
+        "createdAt": "2026-12-15T10:40:26.236Z",
+        "updatedAt": "2026-12-15T10:40:33.230Z"
+      }
+    ]
+  },
+  "originalUploadsByUser": {
+    "unit_owner_1797236718492": {},
+    "106eaa03-b98e-49e1-8b84-a1e540fc88de": {
+      "orig_4a0df9c0b4aa40b4": {
+        "fileId": "orig_4a0df9c0b4aa40b4",
+        "fileName": "Sowbarnika_Resume.pdf",
+        "fileType": "pdf",
+        "mimeType": "application/pdf",
+        "byteSize": 917,
+        "sha256": "d63dffa587487d33c5b8e045d72a5e79c6f86d2af1e4f4b1ec7aad85b5fc9c90",
+        "uploadedAt": "2026-12-14T08:25:26.385Z",
+        "relPath": "orig_4a0df9c0b4aa40b4_Sowbarnika_Resume.pdf"
+      }
+    },
+    "unit_owner_1797236793094": {},
+    "791fed1f-6478-4151-9ea6-a72a8c27f2a3": {
+      "orig_51b20fb16ac04645": {
+        "fileId": "orig_51b20fb16ac04645",
+        "fileName": "Sowbarnika_Resume.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7697,
+        "sha256": "3eebf040b2cd0b839a3ce913e32f91470447cac5f43eb9b8916628c8d5ca2001",
+        "uploadedAt": "2026-12-14T08:27:03.211Z",
+        "relPath": "orig_51b20fb16ac04645_Sowbarnika_Resume.docx"
+      }
+    },
+    "ed006aa2-bba7-4964-ad11-f32e31819ac1": {
+      "orig_c5daa8801ef4443b": {
+        "fileId": "orig_c5daa8801ef4443b",
+        "fileName": "uploaded_0297130.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7438,
+        "sha256": "d20f683190e520816872cee9f3835ca0541c0d5f237b1f845db26da58b37561e",
+        "uploadedAt": "2026-12-14T14:58:17.910Z",
+        "relPath": "orig_c5daa8801ef4443b_uploaded_0297130.docx"
+      }
+    },
+    "e6ceeacd-2142-4e34-a872-2ed55fa25a75": {
+      "orig_3725bd52ac964018": {
+        "fileId": "orig_3725bd52ac964018",
+        "fileName": "uploaded_0371301.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7437,
+        "sha256": "5c099e44d117ace7e138b9f440a52503c86476786c545aabb02bd88ce6fe26e3",
+        "uploadedAt": "2026-12-14T14:59:31.919Z",
+        "relPath": "orig_3725bd52ac964018_uploaded_0371301.docx"
+      }
+    },
+    "ba44a33d-f681-43b9-880f-bf665c60fee5": {
+      "orig_1df49564b056464c": {
+        "fileId": "orig_1df49564b056464c",
+        "fileName": "priya_8584332.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7548,
+        "sha256": "62012794d212e0ed0c98c44a0eec7d1f728de6db777ab4d7f08884661ae3a130",
+        "uploadedAt": "2026-12-15T09:56:25.924Z",
+        "relPath": "orig_1df49564b056464c_priya_8584332.docx"
+      }
+    },
+    "d59af962-f4fc-470d-a4ec-13f081111e7d": {
+      "orig_1b3c44e826384f84": {
+        "fileId": "orig_1b3c44e826384f84",
+        "fileName": "priya_9625157.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7546,
+        "sha256": "8e8a2cc8ff3b3fe14cb92ce4a7d18aa5b93c52112af640322fcb201d008030e4",
+        "uploadedAt": "2026-12-15T10:13:47.564Z",
+        "relPath": "orig_1b3c44e826384f84_priya_9625157.docx"
+      }
+    },
+    "65335753-62bf-4e30-955a-eb44a508d3d3": {
+      "orig_bdb61efef0494c74": {
+        "fileId": "orig_bdb61efef0494c74",
+        "fileName": "priya_9719459.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7546,
+        "sha256": "87dd7d7447569da02518ea669a4b639719d2d8e6a99b9896b4f6e46ab13eea8b",
+        "uploadedAt": "2026-12-15T10:15:20.962Z",
+        "relPath": "orig_bdb61efef0494c74_priya_9719459.docx"
+      }
+    },
+    "26d92a58-7a8b-4ed3-86a2-2aad91460ac6": {
+      "orig_88c62c0b98654d53": {
+        "fileId": "orig_88c62c0b98654d53",
+        "fileName": "priya_9763754.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7552,
+        "sha256": "333413fd77f45db6b710f0d72e16b1e03d6a0aac4711d1df371d7709394c5d78",
+        "uploadedAt": "2026-12-15T10:16:05.542Z",
+        "relPath": "orig_88c62c0b98654d53_priya_9763754.docx"
+      }
+    },
+    "c120e9f6-76a9-4a06-82ed-ab166aa67805": {
+      "orig_0110ff43d30c456a": {
+        "fileId": "orig_0110ff43d30c456a",
+        "fileName": "priya_9857933.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7552,
+        "sha256": "fb3104d62cbe7109d3bedeacfcf2d6768681592bdc36348fc270542e56188539",
+        "uploadedAt": "2026-12-15T10:17:39.157Z",
+        "relPath": "orig_0110ff43d30c456a_priya_9857933.docx"
+      }
+    },
+    "2be33fc2-c989-46ff-a6d9-7f8a1d8ead7f": {
+      "orig_adc2e8c30457404c": {
+        "fileId": "orig_adc2e8c30457404c",
+        "fileName": "priya_0079530.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7546,
+        "sha256": "09177f31db0987cdc93e4f3c34755957080faf471d453c5dc5a51f5275e6bfa0",
+        "uploadedAt": "2026-12-15T10:21:22.560Z",
+        "relPath": "orig_adc2e8c30457404c_priya_0079530.docx"
+      }
+    },
+    "d9e2a595-731b-457b-a6a3-87d86bf21445": {
+      "orig_e55c783995de49cc": {
+        "fileId": "orig_e55c783995de49cc",
+        "fileName": "priya_0635709.docx",
+        "fileType": "docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "byteSize": 7552,
+        "sha256": "c845d68cb49e5f00e4f775f860c455b7221e0baf179dc49d314c920c1ae79c09",
+        "uploadedAt": "2026-12-15T10:30:38.061Z",
+        "relPath": "orig_e55c783995de49cc_priya_0635709.docx"
+      }
+    },
+    "2ddc5e85-edbb-4e90-adb0-23965a77a537": {
+      "orig_65da2f5ade0845c7": {
+        "fileId": "orig_65da2f5ade0845c7",
+        "fileName": "Sowbarnika resume.pdf",
+        "fileType": "pdf",
+        "mimeType": "application/pdf",
+        "byteSize": 207482,
+        "sha256": "bca4bdbe970e96182992f5456b0ab1d7c1b1d8b55d3ad35d61c7d89cdfdb5d99",
+        "uploadedAt": "2026-12-15T10:40:20.482Z",
+        "relPath": "orig_65da2f5ade0845c7_Sowbarnika resume.pdf"
+      }
+    }
+  }
+}

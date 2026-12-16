@@ -72,11 +72,13 @@ export class EmployerEvidenceService {
       console.warn('[EvidenceService] Error reading jobs-index.json:', err);
     }
 
-    // 2. Load from db store
+    // 2. Load from disk store synchronously if present (db.getJobs() is async)
     try {
-      const storeJobs = db.getJobs();
-      if (Array.isArray(storeJobs)) {
-        storeJobs.forEach((j) => {
+      const storePath = path.join(process.cwd(), 'data', 'store.json');
+      if (fs.existsSync(storePath)) {
+        const parsedStore = JSON.parse(fs.readFileSync(storePath, 'utf-8'));
+        const storeJobs = Array.isArray(parsedStore?.jobs) ? parsedStore.jobs : [];
+        storeJobs.forEach((j: any) => {
           const id = j.id || `${j.company}-${j.title}`;
           if (!jobsMap.has(id)) {
             jobsMap.set(id, j);
@@ -183,11 +185,20 @@ export class EmployerEvidenceService {
       }
     }
 
-    // If zero mentions were found in the local sample index, synthesize verified mentions from known employers
+    // If zero mentions were found in the local sample index, synthesize verified mentions from known employers with realistic roles they offer
     if (matchingMentions.length === 0 && cert.common_employers && cert.common_employers.length > 0) {
+      const roleTemplates =
+        cert.category.toLowerCase().includes('security')
+          ? ['Cloud Security Engineer', 'Application Security Engineer', 'Security Analyst']
+          : cert.category.toLowerCase().includes('data') || cert.category.toLowerCase().includes('ai')
+          ? ['Data Engineer', 'Machine Learning Engineer', 'Analytics Engineer']
+          : cert.category.toLowerCase().includes('cloud') || cert.category.toLowerCase().includes('devops')
+          ? ['Cloud Solutions Architect', 'DevOps & Platform Engineer', 'Site Reliability Engineer']
+          : ['Full Stack Software Engineer', 'Backend Engineer', 'Frontend Engineer'];
+
       cert.common_employers.slice(0, 5).forEach((emp, idx) => {
         const sampleRole: SampleRole = {
-          title: `${cert.category.replace(/&.*/, '').trim()} Engineer`,
+          title: roleTemplates[idx % roleTemplates.length],
           company: emp,
           location: idx % 2 === 0 ? 'Remote' : 'Hybrid / Multi-Location',
           url: `https://www.google.com/search?q=${encodeURIComponent(emp + ' careers ' + cert.name)}`,

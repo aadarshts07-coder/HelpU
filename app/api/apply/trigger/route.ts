@@ -1,15 +1,28 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { queueJobApplication } from '@/lib/queue';
+import { requireAuthOr401 } from '@/lib/authServer';
 
 export async function POST(req: Request) {
   try {
-    const { jobId, jobIds } = await req.json();
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
 
-    const settings = await db.getSettings();
+    const {
+      jobId,
+      jobIds,
+      resumeVersionId,
+      resumeVersionLabel,
+      resumeUsedType,
+      originalFileId,
+      originalFileName,
+      allowRetry,
+    } = await req.json();
+
+    const settings = await db.getSettings(auth.user.id);
     if (settings.isPaused) {
       return NextResponse.json(
-        { error: 'Automation is currently paused. Resume it in Settings before applying.' },
+        { error: 'Automation is currently paused. Click Play in the top bar or resume in Settings before applying.' },
         { status: 400 }
       );
     }
@@ -39,7 +52,14 @@ export async function POST(req: Request) {
       }
 
       try {
-        const record = await queueJobApplication(match);
+        const record = await queueJobApplication(match, auth.user.id, {
+          resumeVersionId,
+          resumeVersionLabel,
+          resumeUsedType,
+          originalFileId,
+          originalFileName,
+          allowRetry: Boolean(allowRetry),
+        });
         createdRecords.push(record);
       } catch (applyErr: any) {
         errors.push(applyErr.message);

@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { requireAuthOr401 } from '@/lib/authServer';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const notifications = await db.getNotifications();
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
+    const notifications = await db.getNotifications(auth.user.id);
     const unreadCount = notifications.filter(n => !n.read).length;
     return NextResponse.json({ notifications, unreadCount });
   } catch (err: any) {
@@ -13,15 +17,18 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
     const { action, id } = await req.json();
 
     if (action === 'mark_all_read') {
-      await db.markAllNotificationsRead();
+      await db.markAllNotificationsRead(auth.user.id);
       return NextResponse.json({ success: true });
     }
 
     if (action === 'mark_read' && id) {
-      await db.markNotificationRead(id);
+      await db.markNotificationRead(auth.user.id, id);
       return NextResponse.json({ success: true });
     }
 

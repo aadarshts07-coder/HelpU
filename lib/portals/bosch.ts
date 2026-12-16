@@ -74,7 +74,7 @@ export const boschAdapter: PortalAdapter = {
         location,
         work_mode: workMode,
         type,
-        salary_or_stipend: 'Competitive Corporate Compensation',
+        salary_or_stipend: '',
         posted_at: j.releasedDate ? new Date(j.releasedDate).toISOString() : new Date().toISOString(),
         source: 'Bosch' as any,
         url: applyUrl,

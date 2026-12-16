@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import {
   UserProfile,
   JobListing,
@@ -11,6 +12,8 @@ import {
   PipelineStatus,
   UserAccount,
   VerificationToken,
+  VerificationCodeRecord,
+  UserSessionRecord,
   SecurityAuditLog,
   GoalAnalysisRecord,
   GoalCertificationRecord
@@ -22,15 +25,20 @@ let inMemoryFallback: DatabaseStore | null = null;
 let lastMtimeMs = 0;
 
 interface DatabaseStore {
-  profile: UserProfile;
+  // User-isolated maps (strictly keyed by userId)
+  profilesByUser: Record<string, UserProfile>;
+  settingsByUser: Record<string, UserSettings>;
+  applicationsByUser: Record<string, ApplicationRecord[]>;
+  notificationsByUser: Record<string, InAppNotification[]>;
+  resumeVersionsByUser: Record<string, ResumeVersion[]>;
+  pipelineStatusByUser: Record<string, PipelineStatus>;
+  // Shared public job board index
   jobs: JobListing[];
-  applications: ApplicationRecord[];
-  settings: UserSettings;
-  notifications: InAppNotification[];
-  resumeVersions: ResumeVersion[];
-  pipelineStatus: PipelineStatus;
+  // Auth, verification codes, sessions, audit logs
   users: UserAccount[];
   verificationTokens: VerificationToken[];
+  verificationCodes: VerificationCodeRecord[];
+  sessions: UserSessionRecord[];
   auditLogs: SecurityAuditLog[];
   goalAnalyses?: GoalAnalysisRecord[];
   goalCertifications?: GoalCertificationRecord[];
@@ -368,6 +376,158 @@ const DEFAULT_PIPELINE_STATUS: PipelineStatus = {
   error: null,
 };
 
+function createBlankProfileForUser(user: Pick<UserAccount, 'id' | 'name' | 'email' | 'avatarUrl'>): UserProfile {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    avatarUrl: user.avatarUrl || undefined,
+    phone: '',
+    location: '',
+    linkedInUrl: '',
+    githubUrl: '',
+    portfolioUrl: '',
+    summary: '',
+    education: [],
+    experience: [],
+    skills: [],
+    projects: [],
+    certifications: [],
+    languages: [],
+    targetJobTitles: [],
+    preferredLocations: [],
+    salaryRange: { min: 0, max: 0, currency: 'USD' },
+    workPreference: 'remote',
+    workAuthorization: '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function createDefaultSettingsForUser(email: string): UserSettings {
+  return {
+    dailyApplicationLimit: 20,
+    jobMatchThreshold: 70,
+    reviewMode: 'ask_before_submitting',
+    isPaused: false,
+    blacklistedCompanies: [],
+    blacklistedKeywords: [],
+    consentGiven: true,
+    consentTimestamp: new Date().toISOString(),
+    emailNotifications: true,
+    notificationEmail: email,
+    portalCredentials: {},
+  };
+}
+
+function createEmptyStore(): DatabaseStore {
+  return {
+    profilesByUser: {},
+    settingsByUser: {},
+    applicationsByUser: {},
+    notificationsByUser: {},
+    resumeVersionsByUser: {},
+    pipelineStatusByUser: {},
+    jobs: INITIAL_JOBS,
+    users: [],
+    verificationTokens: [],
+    verificationCodes: [],
+    sessions: [],
+    auditLogs: [],
+    goalAnalyses: [],
+    goalCertifications: [],
+  };
+}
+
+function normalizeAndMigrateStore(rawStore: any): { store: DatabaseStore; mutated: boolean } {
+  const store = rawStore as any;
+  let mutated = false;
+
+  if (!store.profilesByUser || typeof store.profilesByUser !== 'object') {
+    store.profilesByUser = {};
+    if (store.profile && store.profile.id) {
+      store.profilesByUser[store.profile.id] = store.profile;
+    }
+    mutated = true;
+  }
+  if (!store.settingsByUser || typeof store.settingsByUser !== 'object') {
+    store.settingsByUser = {};
+    if (store.settings && store.profile?.id) {
+      store.settingsByUser[store.profile.id] = store.settings;
+    }
+    mutated = true;
+  }
+  if (!store.applicationsByUser || typeof store.applicationsByUser !== 'object') {
+    store.applicationsByUser = {};
+    if (Array.isArray(store.applications) && store.profile?.id) {
+      store.applicationsByUser[store.profile.id] = store.applications;
+    }
+    mutated = true;
+  }
+  if (!store.notificationsByUser || typeof store.notificationsByUser !== 'object') {
+    store.notificationsByUser = {};
+    if (Array.isArray(store.notifications) && store.profile?.id) {
+      store.notificationsByUser[store.profile.id] = store.notifications;
+    }
+    mutated = true;
+  }
+  if (!store.resumeVersionsByUser || typeof store.resumeVersionsByUser !== 'object') {
+    store.resumeVersionsByUser = {};
+    if (Array.isArray(store.resumeVersions) && store.profile?.id) {
+      store.resumeVersionsByUser[store.profile.id] = store.resumeVersions;
+    }
+    mutated = true;
+  }
+  if (!store.pipelineStatusByUser || typeof store.pipelineStatusByUser !== 'object') {
+    store.pipelineStatusByUser = {};
+    if (store.pipelineStatus && store.profile?.id) {
+      store.pipelineStatusByUser[store.profile.id] = store.pipelineStatus;
+    }
+    mutated = true;
+  }
+  if (!Array.isArray(store.jobs)) {
+    store.jobs = INITIAL_JOBS;
+    mutated = true;
+  }
+  if (!Array.isArray(store.users)) {
+    store.users = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.verificationTokens)) {
+    store.verificationTokens = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.verificationCodes)) {
+    store.verificationCodes = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.sessions)) {
+    store.sessions = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.auditLogs)) {
+    store.auditLogs = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.goalAnalyses)) {
+    store.goalAnalyses = [];
+    mutated = true;
+  }
+  if (!Array.isArray(store.goalCertifications)) {
+    store.goalCertifications = [];
+    mutated = true;
+  }
+
+  // Clean up legacy top-level single-tenant keys once migrated
+  for (const legacyKey of ['profile', 'settings', 'applications', 'notifications', 'resumeVersions', 'pipelineStatus']) {
+    if (legacyKey in store) {
+      delete store[legacyKey];
+      mutated = true;
+    }
+  }
+
+  return { store: store as DatabaseStore, mutated };
+}
+
 function ensureDataStore(): DatabaseStore {
   try {
     if (fs.existsSync(DB_FILE)) {
@@ -377,52 +537,9 @@ function ensureDataStore(): DatabaseStore {
       }
 
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      const store = JSON.parse(raw);
-      let mutated = false;
-      if (!Array.isArray(store.resumeVersions)) {
-        store.resumeVersions = [];
-        mutated = true;
-      }
-      if (!store.pipelineStatus) {
-        store.pipelineStatus = DEFAULT_PIPELINE_STATUS;
-        mutated = true;
-      }
-      if (!Array.isArray(store.users)) {
-        const existingEmail = (store.profile?.email || 'alex.morgan@example.com').toLowerCase().trim();
-        const existingName = store.profile?.name || 'Alex Morgan';
-        store.users = [
-          {
-            id: store.profile?.id || 'usr_demo_101',
-            email: existingEmail,
-            name: existingName,
-            status: 'ACTIVE',
-            emailVerified: new Date().toISOString(),
-            passwordHash: 'scrypt$16384$8$1$e1f82c40c5f94a28b072da3f829db712$e58b86e00171a4f0bb4e16d0be9788e2cb6b404d0f622f6d2e6750da57f078d103b4e28400494cf0bf75da898e09f58ea969a572c67623910cbe7781b4d081f9',
-            failedLoginAttempts: 0,
-            lockedUntil: null,
-            twoFactorEnabled: false,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          }
-        ];
-        mutated = true;
-      }
-      if (!Array.isArray(store.verificationTokens)) {
-        store.verificationTokens = [];
-        mutated = true;
-      }
-      if (!Array.isArray(store.auditLogs)) {
-        store.auditLogs = [];
-        mutated = true;
-      }
-      if (!Array.isArray(store.goalAnalyses)) {
-        store.goalAnalyses = [];
-        mutated = true;
-      }
-      if (!Array.isArray(store.goalCertifications)) {
-        store.goalCertifications = [];
-        mutated = true;
-      }
+      const parsed = JSON.parse(raw);
+      const { store, mutated } = normalizeAndMigrateStore(parsed);
+
       if (mutated) {
         fs.writeFileSync(DB_FILE, JSON.stringify(store, null, 2), 'utf-8');
         try {
@@ -441,40 +558,19 @@ function ensureDataStore(): DatabaseStore {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
 
-    // Check if project root data/store.json exists to copy from
     const seedFile = path.join(process.cwd(), 'data', 'store.json');
     let initialData: DatabaseStore;
     if (fs.existsSync(seedFile) && seedFile !== DB_FILE) {
       try {
-        initialData = JSON.parse(fs.readFileSync(seedFile, 'utf-8'));
+        const parsedSeed = JSON.parse(fs.readFileSync(seedFile, 'utf-8'));
+        initialData = normalizeAndMigrateStore(parsedSeed).store;
       } catch {
-        initialData = {
-          profile: DEFAULT_PROFILE,
-          jobs: INITIAL_JOBS,
-          applications: INITIAL_APPLICATIONS,
-          settings: DEFAULT_SETTINGS,
-          notifications: INITIAL_NOTIFICATIONS,
-          resumeVersions: [],
-          pipelineStatus: DEFAULT_PIPELINE_STATUS,
-          users: [],
-          verificationTokens: [],
-          auditLogs: [],
-        };
+        initialData = createEmptyStore();
       }
     } else {
-      initialData = {
-        profile: DEFAULT_PROFILE,
-        jobs: INITIAL_JOBS,
-        applications: INITIAL_APPLICATIONS,
-        settings: DEFAULT_SETTINGS,
-        notifications: INITIAL_NOTIFICATIONS,
-        resumeVersions: [],
-        pipelineStatus: DEFAULT_PIPELINE_STATUS,
-        users: [],
-        verificationTokens: [],
-        auditLogs: [],
-      };
+      initialData = createEmptyStore();
     }
+
     fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
     try {
       lastMtimeMs = fs.statSync(DB_FILE).mtimeMs;
@@ -486,18 +582,7 @@ function ensureDataStore(): DatabaseStore {
   } catch (err) {
     console.warn('[DB Engine] Disk store access limited or read-only, using memory store:', err);
     if (!inMemoryFallback) {
-      inMemoryFallback = {
-        profile: DEFAULT_PROFILE,
-        jobs: INITIAL_JOBS,
-        applications: INITIAL_APPLICATIONS,
-        settings: DEFAULT_SETTINGS,
-        notifications: INITIAL_NOTIFICATIONS,
-        resumeVersions: [],
-        pipelineStatus: DEFAULT_PIPELINE_STATUS,
-        users: [],
-        verificationTokens: [],
-        auditLogs: [],
-      };
+      inMemoryFallback = createEmptyStore();
     }
     return inMemoryFallback;
   }
@@ -520,36 +605,69 @@ function writeDataStore(store: DatabaseStore) {
   }
 }
 
+function ensureUserWorkspaceInStore(store: DatabaseStore, userId: string): void {
+  if (!userId) {
+    throw new Error('[DB] userId is required for all user-scoped operations.');
+  }
+  const user = store.users.find((u) => u.id === userId);
+  if (!store.profilesByUser[userId]) {
+    store.profilesByUser[userId] = createBlankProfileForUser(
+      user || { id: userId, name: 'User', email: '', avatarUrl: null }
+    );
+  }
+  if (!store.settingsByUser[userId]) {
+    store.settingsByUser[userId] = createDefaultSettingsForUser(user?.email || '');
+  }
+  if (!Array.isArray(store.applicationsByUser[userId])) {
+    store.applicationsByUser[userId] = [];
+  }
+  if (!Array.isArray(store.notificationsByUser[userId])) {
+    store.notificationsByUser[userId] = [];
+  }
+  if (!Array.isArray(store.resumeVersionsByUser[userId])) {
+    store.resumeVersionsByUser[userId] = [];
+  }
+  if (!store.pipelineStatusByUser[userId]) {
+    store.pipelineStatusByUser[userId] = { ...DEFAULT_PIPELINE_STATUS };
+  }
+}
+
 export const db = {
-  getProfile: async (): Promise<UserProfile> => {
+  getProfile: async (userId: string): Promise<UserProfile> => {
     const store = ensureDataStore();
-    return store.profile;
+    ensureUserWorkspaceInStore(store, userId);
+    return store.profilesByUser[userId];
   },
 
-  updateProfile: async (updated: Partial<UserProfile>): Promise<UserProfile> => {
+  updateProfile: async (userId: string, updated: Partial<UserProfile>): Promise<UserProfile> => {
     const store = ensureDataStore();
-    store.profile = {
-      ...store.profile,
-      ...updated,
+    ensureUserWorkspaceInStore(store, userId);
+    const { id: _ignoredId, ...safePatch } = updated;
+    store.profilesByUser[userId] = {
+      ...store.profilesByUser[userId],
+      ...safePatch,
+      id: userId,
       updatedAt: new Date().toISOString(),
     };
     writeDataStore(store);
-    return store.profile;
+    return store.profilesByUser[userId];
   },
 
-  getSettings: async (): Promise<UserSettings> => {
+  getSettings: async (userId: string): Promise<UserSettings> => {
     const store = ensureDataStore();
-    return store.settings;
+    ensureUserWorkspaceInStore(store, userId);
+    return store.settingsByUser[userId];
   },
 
-  updateSettings: async (updated: Partial<UserSettings>): Promise<UserSettings> => {
+  updateSettings: async (userId: string, updated: Partial<UserSettings>): Promise<UserSettings> => {
     const store = ensureDataStore();
-    store.settings = {
-      ...store.settings,
+    ensureUserWorkspaceInStore(store, userId);
+    store.settingsByUser[userId] = {
+      ...store.settingsByUser[userId],
       ...updated,
     };
     writeDataStore(store);
-    return store.settings;
+    return store.settingsByUser[userId];
   },
 
   getJobs: async (): Promise<JobListing[]> => {
@@ -559,7 +677,6 @@ export const db = {
 
   saveJobs: async (newJobs: JobListing[]): Promise<JobListing[]> => {
     const store = ensureDataStore();
-    // Merge by id or title+company
     const existingIds = new Set(store.jobs.map(j => j.id));
     const toAdd = newJobs.filter(j => !existingIds.has(j.id));
     store.jobs = [...toAdd, ...store.jobs];
@@ -567,27 +684,31 @@ export const db = {
     return store.jobs;
   },
 
-  getApplications: async (): Promise<ApplicationRecord[]> => {
+  getApplications: async (userId: string): Promise<ApplicationRecord[]> => {
     const store = ensureDataStore();
-    return store.applications;
+    ensureUserWorkspaceInStore(store, userId);
+    return store.applicationsByUser[userId];
   },
 
-  getApplicationById: async (id: string): Promise<ApplicationRecord | undefined> => {
+  getApplicationById: async (userId: string, id: string): Promise<ApplicationRecord | undefined> => {
     const store = ensureDataStore();
-    return store.applications.find(a => a.id === id);
+    ensureUserWorkspaceInStore(store, userId);
+    return store.applicationsByUser[userId].find(a => a.id === id);
   },
 
-  saveApplication: async (app: ApplicationRecord): Promise<ApplicationRecord> => {
+  saveApplication: async (userId: string, app: ApplicationRecord): Promise<ApplicationRecord> => {
     const store = ensureDataStore();
-    const idx = store.applications.findIndex(a => a.id === app.id);
+    ensureUserWorkspaceInStore(store, userId);
+    const list = store.applicationsByUser[userId];
+    const idx = list.findIndex(a => a.id === app.id);
     if (idx >= 0) {
-      store.applications[idx] = {
-        ...store.applications[idx],
+      list[idx] = {
+        ...list[idx],
         ...app,
         updatedAt: new Date().toISOString(),
       };
     } else {
-      store.applications.unshift({
+      list.unshift({
         ...app,
         createdAt: app.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -598,78 +719,110 @@ export const db = {
   },
 
   updateApplicationStatus: async (
+    userId: string,
     id: string,
     status: ApplicationRecord['status'],
     reason?: string
   ): Promise<ApplicationRecord | null> => {
     const store = ensureDataStore();
-    const idx = store.applications.findIndex(a => a.id === id);
+    ensureUserWorkspaceInStore(store, userId);
+    const list = store.applicationsByUser[userId];
+    const idx = list.findIndex(a => a.id === id);
     if (idx >= 0) {
-      store.applications[idx].status = status;
-      if (reason) store.applications[idx].statusReason = reason;
-      if (status === 'Applied' && !store.applications[idx].appliedAt) {
-        store.applications[idx].appliedAt = new Date().toISOString();
+      list[idx].status = status;
+      if (reason) list[idx].statusReason = reason;
+      if (status === 'Applied' && !list[idx].appliedAt) {
+        list[idx].appliedAt = new Date().toISOString();
       }
-      store.applications[idx].updatedAt = new Date().toISOString();
+      list[idx].updatedAt = new Date().toISOString();
       writeDataStore(store);
-      return store.applications[idx];
+      return list[idx];
     }
     return null;
   },
 
-  getNotifications: async (): Promise<InAppNotification[]> => {
+  getNotifications: async (userId: string): Promise<InAppNotification[]> => {
     const store = ensureDataStore();
-    return store.notifications;
+    ensureUserWorkspaceInStore(store, userId);
+    return store.notificationsByUser[userId];
   },
 
-  addNotification: async (notif: Omit<InAppNotification, 'id' | 'timestamp' | 'read'>): Promise<InAppNotification> => {
+  addNotification: async (
+    userId: string,
+    notif: Omit<InAppNotification, 'id' | 'timestamp' | 'read'>
+  ): Promise<InAppNotification> => {
     const store = ensureDataStore();
+    ensureUserWorkspaceInStore(store, userId);
     const item: InAppNotification = {
       ...notif,
       id: `notif_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       timestamp: new Date().toISOString(),
       read: false,
     };
-    store.notifications.unshift(item);
+    store.notificationsByUser[userId].unshift(item);
     writeDataStore(store);
     return item;
   },
 
-  markNotificationRead: async (id: string): Promise<void> => {
+  markNotificationRead: async (userId: string, id: string): Promise<void> => {
     const store = ensureDataStore();
-    const notif = store.notifications.find(n => n.id === id);
+    ensureUserWorkspaceInStore(store, userId);
+    const notif = store.notificationsByUser[userId].find(n => n.id === id);
     if (notif) {
       notif.read = true;
       writeDataStore(store);
     }
   },
 
-  markAllNotificationsRead: async (): Promise<void> => {
+  markAllNotificationsRead: async (userId: string): Promise<void> => {
     const store = ensureDataStore();
-    store.notifications.forEach(n => (n.read = true));
+    ensureUserWorkspaceInStore(store, userId);
+    store.notificationsByUser[userId].forEach(n => (n.read = true));
     writeDataStore(store);
   },
 
-  getMetrics: async (): Promise<DashboardMetrics> => {
+  getMetrics: async (userId: string): Promise<DashboardMetrics> => {
     const store = ensureDataStore();
-    const apps = store.applications;
-    const settings = store.settings;
+    ensureUserWorkspaceInStore(store, userId);
+    const apps = store.applicationsByUser[userId];
+    const settings = store.settingsByUser[userId];
 
-    const appliedCount = apps.filter(a => a.status === 'Applied' || a.status === 'Interview' || a.status === 'Offer').length;
-    const pendingCount = apps.filter(a => a.status === 'Pending review').length;
-    const actionCount = apps.filter(a => a.status === 'Needs manual action').length;
-    const interviewCount = apps.filter(a => a.status === 'Interview').length;
+    const appliedCount = apps.filter(
+      (a) =>
+        a.status === 'Applied' ||
+        a.status === 'Interview' ||
+        a.status === 'Accepted' ||
+        a.status === 'Offer'
+    ).length;
+    const pendingCount = apps.filter(
+      (a) => a.status === 'Pending review' || a.status === 'Saved'
+    ).length;
+    const actionCount = apps.filter(
+      (a) => a.status === 'Needs Action' || a.status === 'Needs manual action'
+    ).length;
+    const interviewCount = apps.filter((a) => a.status === 'Interview').length;
+    const acceptedCount = apps.filter(
+      (a) => a.status === 'Accepted' || a.status === 'Offer'
+    ).length;
+    const failedCount = apps.filter((a) => a.status === 'Failed').length;
 
-    // Today's applications
     const todayStr = new Date().toISOString().split('T')[0];
-    const dailyCount = apps.filter(a => a.appliedAt && a.appliedAt.startsWith(todayStr)).length;
+    const dailyCount = apps.filter((a) => a.appliedAt && a.appliedAt.startsWith(todayStr)).length;
 
-    const totalResolved = apps.filter(a => a.status === 'Applied' || a.status === 'Failed' || a.status === 'Interview').length;
-    const successRate = totalResolved > 0 ? Math.round((appliedCount / totalResolved) * 100) : 85;
+    const totalResolved = apps.filter(
+      (a) =>
+        a.status === 'Applied' ||
+        a.status === 'Failed' ||
+        a.status === 'Interview' ||
+        a.status === 'Accepted' ||
+        a.status === 'Offer' ||
+        a.status === 'Rejected'
+    ).length;
+    const successRate = totalResolved > 0 ? Math.round((appliedCount / totalResolved) * 100) : 0;
 
     const avgScore = apps.length > 0
       ? Math.round(apps.reduce((acc, curr) => acc + curr.matchScore, 0) / apps.length)
-      : 88;
+      : 0;
 
     return {
       applicationsSent: appliedCount,
@@ -677,61 +830,101 @@ export const db = {
       pendingReview: pendingCount,
       needsManualAction: actionCount,
       interviewsReceived: interviewCount,
+      acceptedCount,
+      failedCount,
       dailyApplicationsCount: dailyCount,
       dailyLimit: settings.dailyApplicationLimit,
       averageMatchScore: avgScore,
     };
   },
 
-  getResumeVersions: async (): Promise<ResumeVersion[]> => {
+  getResumeVersions: async (userId: string): Promise<ResumeVersion[]> => {
     const store = ensureDataStore();
-    return store.resumeVersions || [];
+    ensureUserWorkspaceInStore(store, userId);
+    return store.resumeVersionsByUser[userId] || [];
   },
 
-  getLatestResumeVersion: async (): Promise<ResumeVersion | null> => {
+  getLatestResumeVersion: async (userId: string): Promise<ResumeVersion | null> => {
     const store = ensureDataStore();
-    if (!store.resumeVersions || store.resumeVersions.length === 0) return null;
-    return store.resumeVersions[store.resumeVersions.length - 1];
+    ensureUserWorkspaceInStore(store, userId);
+    const versions = store.resumeVersionsByUser[userId] || [];
+    if (versions.length === 0) return null;
+    return versions[versions.length - 1];
   },
 
-  saveResumeVersion: async (version: ResumeVersion): Promise<ResumeVersion> => {
+  saveResumeVersion: async (userId: string, version: ResumeVersion): Promise<ResumeVersion> => {
     const store = ensureDataStore();
-    if (!store.resumeVersions) store.resumeVersions = [];
-    const idx = store.resumeVersions.findIndex(v => v.id === version.id || v.version === version.version);
+    ensureUserWorkspaceInStore(store, userId);
+    const list = store.resumeVersionsByUser[userId];
+    const idx = list.findIndex(v => v.id === version.id || v.version === version.version);
     if (idx >= 0) {
-      store.resumeVersions[idx] = version;
+      list[idx] = version;
     } else {
-      store.resumeVersions.push(version);
+      list.push(version);
     }
     writeDataStore(store);
     return version;
   },
 
-  getPipelineStatus: async (): Promise<PipelineStatus> => {
+  getPipelineStatus: async (userId: string): Promise<PipelineStatus> => {
     const store = ensureDataStore();
-    return store.pipelineStatus || DEFAULT_PIPELINE_STATUS;
+    ensureUserWorkspaceInStore(store, userId);
+    return store.pipelineStatusByUser[userId] || { ...DEFAULT_PIPELINE_STATUS };
   },
 
-  updatePipelineStatus: async (patch: Partial<PipelineStatus>): Promise<PipelineStatus> => {
+  updatePipelineStatus: async (userId: string, patch: Partial<PipelineStatus>): Promise<PipelineStatus> => {
     const store = ensureDataStore();
-    store.pipelineStatus = {
-      ...(store.pipelineStatus || DEFAULT_PIPELINE_STATUS),
+    ensureUserWorkspaceInStore(store, userId);
+    store.pipelineStatusByUser[userId] = {
+      ...(store.pipelineStatusByUser[userId] || DEFAULT_PIPELINE_STATUS),
       ...patch,
     };
     writeDataStore(store);
-    return store.pipelineStatus;
+    return store.pipelineStatusByUser[userId];
   },
 
-  exportAllUserData: async (): Promise<DatabaseStore> => {
-    return ensureDataStore();
+  exportAllUserData: async (userId: string) => {
+    const store = ensureDataStore();
+    ensureUserWorkspaceInStore(store, userId);
+    const user = store.users.find(u => u.id === userId);
+    return {
+      account: user
+        ? {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            avatarUrl: user.avatarUrl || null,
+            authProvider: user.authProvider || 'google',
+            emailVerified: user.emailVerified,
+            lastLoginAt: user.lastLoginAt || null,
+            createdAt: user.createdAt,
+          }
+        : null,
+      profile: store.profilesByUser[userId],
+      settings: store.settingsByUser[userId],
+      applications: store.applicationsByUser[userId],
+      notifications: store.notificationsByUser[userId],
+      resumeVersions: store.resumeVersionsByUser[userId],
+      goalAnalyses: (store.goalAnalyses || []).filter(g => g.user_id === userId),
+      goalCertifications: (store.goalCertifications || []).filter(c => c.user_id === userId),
+    };
   },
 
-  deleteAllUserData: async (): Promise<void> => {
-    if (fs.existsSync(DB_FILE)) {
-      fs.unlinkSync(DB_FILE);
-    }
-    // Reinitialize empty
-    ensureDataStore();
+  deleteAllUserData: async (userId: string): Promise<void> => {
+    const store = ensureDataStore();
+    delete store.profilesByUser[userId];
+    delete store.settingsByUser[userId];
+    delete store.applicationsByUser[userId];
+    delete store.notificationsByUser[userId];
+    delete store.resumeVersionsByUser[userId];
+    delete store.pipelineStatusByUser[userId];
+    store.goalAnalyses = (store.goalAnalyses || []).filter(g => g.user_id !== userId);
+    store.goalCertifications = (store.goalCertifications || []).filter(c => c.user_id !== userId);
+    store.verificationCodes = (store.verificationCodes || []).filter(v => v.userId !== userId);
+    store.verificationTokens = (store.verificationTokens || []).filter(t => t.userId !== userId);
+    store.sessions = (store.sessions || []).filter(s => s.userId !== userId);
+    store.users = (store.users || []).filter(u => u.id !== userId);
+    writeDataStore(store);
   },
 
   // --- Security & User Account Methods ---
@@ -739,6 +932,28 @@ export const db = {
     const store = ensureDataStore();
     const normalized = (email || '').toLowerCase().trim();
     const user = (store.users || []).find((u) => u.email.toLowerCase().trim() === normalized);
+    return user || null;
+  },
+
+  getUserByUsername: async (username: string): Promise<UserAccount | null> => {
+    const store = ensureDataStore();
+    const normalized = (username || '').toLowerCase().trim();
+    if (!normalized) return null;
+    const user = (store.users || []).find(
+      (u) => (u.username || '').toLowerCase().trim() === normalized
+    );
+    return user || null;
+  },
+
+  getUserByIdentifier: async (identifier: string): Promise<UserAccount | null> => {
+    const store = ensureDataStore();
+    const normalized = (identifier || '').toLowerCase().trim();
+    if (!normalized) return null;
+    const user = (store.users || []).find(
+      (u) =>
+        u.email.toLowerCase().trim() === normalized ||
+        (u.username || '').toLowerCase().trim() === normalized
+    );
     return user || null;
   },
 
@@ -754,13 +969,244 @@ export const db = {
     const now = new Date().toISOString();
     const newUser: UserAccount = {
       ...userData,
-      id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      id: crypto.randomUUID(),
       createdAt: now,
       updatedAt: now,
     };
     store.users.push(newUser);
+    ensureUserWorkspaceInStore(store, newUser.id);
     writeDataStore(store);
     return newUser;
+  },
+
+  createOrLoadGoogleUser: async (claims: {
+    email: string;
+    name: string;
+    googleId: string;
+    avatarUrl: string | null;
+  }): Promise<{ user: UserAccount; isNew: boolean }> => {
+    const store = ensureDataStore();
+    if (!store.users) store.users = [];
+    const normalizedEmail = claims.email.toLowerCase().trim();
+    const existing = store.users.find(
+      (u) => u.email.toLowerCase().trim() === normalizedEmail || (u.googleId && u.googleId === claims.googleId)
+    );
+
+    const now = new Date().toISOString();
+    if (existing) {
+      existing.googleId = claims.googleId;
+      existing.name = claims.name || existing.name;
+      if (claims.avatarUrl) existing.avatarUrl = claims.avatarUrl;
+      existing.authProvider = 'google';
+      existing.updatedAt = now;
+      ensureUserWorkspaceInStore(store, existing.id);
+      if (claims.name) {
+        store.profilesByUser[existing.id].name = claims.name;
+      }
+      if (claims.avatarUrl) {
+        store.profilesByUser[existing.id].avatarUrl = claims.avatarUrl;
+      }
+      writeDataStore(store);
+      return { user: existing, isNew: false };
+    }
+
+    const newUser: UserAccount = {
+      id: crypto.randomUUID(),
+      email: normalizedEmail,
+      username: null,
+      name: claims.name || normalizedEmail.split('@')[0],
+      avatarUrl: claims.avatarUrl,
+      googleId: claims.googleId,
+      authProvider: 'google',
+      onboardingCompleted: false,
+      status: 'UNVERIFIED',
+      emailVerified: null,
+      passwordHash: '',
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+      verificationLockedUntil: null,
+      twoFactorEnabled: false,
+      lastLoginAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    store.users.push(newUser);
+    ensureUserWorkspaceInStore(store, newUser.id);
+    writeDataStore(store);
+    return { user: newUser, isNew: true };
+  },
+
+  createLoginVerificationCode: async (data: {
+    userId: string;
+    email: string;
+    codeHash: string;
+    expiresAt: string;
+    isResend?: boolean;
+  }): Promise<VerificationCodeRecord> => {
+    const store = ensureDataStore();
+    if (!store.verificationCodes) store.verificationCodes = [];
+    const now = new Date().toISOString();
+
+    // Single-use: invalidate any previous unused codes for this user
+    store.verificationCodes = store.verificationCodes.map((c) =>
+      c.userId === data.userId && !c.usedAt ? { ...c, usedAt: now } : c
+    );
+
+    const record: VerificationCodeRecord = {
+      id: crypto.randomUUID(),
+      userId: data.userId,
+      email: data.email.toLowerCase().trim(),
+      codeHash: data.codeHash,
+      attempts: 0,
+      lockedUntil: null,
+      expiresAt: data.expiresAt,
+      usedAt: null,
+      isResend: Boolean(data.isResend),
+      createdAt: now,
+    };
+
+    store.verificationCodes.push(record);
+    writeDataStore(store);
+    return record;
+  },
+
+  getLatestActiveVerificationCode: async (userId: string): Promise<VerificationCodeRecord | null> => {
+    const store = ensureDataStore();
+    const list = (store.verificationCodes || [])
+      .filter((c) => c.userId === userId && !c.usedAt)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return list[0] || null;
+  },
+
+  getLastVerificationCodeCreatedAt: async (userId: string): Promise<string | null> => {
+    const store = ensureDataStore();
+    const list = (store.verificationCodes || [])
+      .filter((c) => c.userId === userId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return list[0]?.createdAt || null;
+  },
+
+  countRecentResends: async (userId: string, windowMs = 60 * 60 * 1000): Promise<number> => {
+    const store = ensureDataStore();
+    const cutoff = Date.now() - windowMs;
+    return (store.verificationCodes || []).filter(
+      (c) => c.userId === userId && c.isResend && new Date(c.createdAt).getTime() >= cutoff
+    ).length;
+  },
+
+  recordVerificationFailure: async (
+    codeId: string,
+    userId: string,
+    maxAttempts = 5,
+    lockMinutes = 15
+  ): Promise<{ attempts: number; locked: boolean; lockedUntil: string | null }> => {
+    const store = ensureDataStore();
+    const codeRec = (store.verificationCodes || []).find((c) => c.id === codeId && c.userId === userId);
+    const user = (store.users || []).find((u) => u.id === userId);
+    const now = new Date();
+    let attempts = 1;
+    let locked = false;
+    let lockedUntil: string | null = null;
+
+    if (codeRec) {
+      codeRec.attempts = (codeRec.attempts || 0) + 1;
+      attempts = codeRec.attempts;
+      if (attempts >= maxAttempts) {
+        locked = true;
+        lockedUntil = new Date(now.getTime() + lockMinutes * 60 * 1000).toISOString();
+        codeRec.lockedUntil = lockedUntil;
+        codeRec.usedAt = now.toISOString();
+      }
+    }
+
+    if (user && locked && lockedUntil) {
+      user.verificationLockedUntil = lockedUntil;
+      user.updatedAt = now.toISOString();
+    }
+
+    writeDataStore(store);
+    return { attempts, locked, lockedUntil };
+  },
+
+  consumeVerificationCode: async (codeId: string, userId: string): Promise<void> => {
+    const store = ensureDataStore();
+    const codeRec = (store.verificationCodes || []).find((c) => c.id === codeId && c.userId === userId);
+    if (codeRec && !codeRec.usedAt) {
+      codeRec.usedAt = new Date().toISOString();
+      writeDataStore(store);
+    }
+  },
+
+  createSession: async (data: {
+    userId: string;
+    refreshTokenHash: string;
+    ipAddress: string;
+    userAgent: string;
+    expiresAt: string;
+  }): Promise<UserSessionRecord> => {
+    const store = ensureDataStore();
+    if (!store.sessions) store.sessions = [];
+    const now = new Date().toISOString();
+    const session: UserSessionRecord = {
+      id: crypto.randomUUID(),
+      userId: data.userId,
+      refreshTokenHash: data.refreshTokenHash,
+      ipAddress: data.ipAddress,
+      userAgent: data.userAgent,
+      expiresAt: data.expiresAt,
+      revokedAt: null,
+      lastUsedAt: now,
+      createdAt: now,
+    };
+    store.sessions.push(session);
+    writeDataStore(store);
+    return session;
+  },
+
+  getSessionById: async (sessionId: string): Promise<UserSessionRecord | null> => {
+    const store = ensureDataStore();
+    return (store.sessions || []).find((s) => s.id === sessionId) || null;
+  },
+
+  getSessionByRefreshHash: async (refreshTokenHash: string): Promise<UserSessionRecord | null> => {
+    const store = ensureDataStore();
+    return (store.sessions || []).find((s) => s.refreshTokenHash === refreshTokenHash) || null;
+  },
+
+  rotateSessionRefreshHash: async (
+    sessionId: string,
+    newRefreshTokenHash: string,
+    newExpiresAt: string
+  ): Promise<void> => {
+    const store = ensureDataStore();
+    const session = (store.sessions || []).find((s) => s.id === sessionId);
+    if (session) {
+      session.refreshTokenHash = newRefreshTokenHash;
+      session.expiresAt = newExpiresAt;
+      session.lastUsedAt = new Date().toISOString();
+      writeDataStore(store);
+    }
+  },
+
+  revokeSession: async (sessionId: string): Promise<void> => {
+    const store = ensureDataStore();
+    const session = (store.sessions || []).find((s) => s.id === sessionId);
+    if (session && !session.revokedAt) {
+      session.revokedAt = new Date().toISOString();
+      writeDataStore(store);
+    }
+  },
+
+  revokeAllUserSessions: async (userId: string): Promise<void> => {
+    const store = ensureDataStore();
+    const now = new Date().toISOString();
+    (store.sessions || []).forEach((s) => {
+      if (s.userId === userId && !s.revokedAt) {
+        s.revokedAt = now;
+      }
+    });
+    writeDataStore(store);
   },
 
   updateUser: async (id: string, updates: Partial<UserAccount>): Promise<UserAccount | null> => {
@@ -866,33 +1312,37 @@ export const db = {
   getLatestGoalAnalysis: async (userId: string): Promise<GoalAnalysisRecord | null> => {
     const store = ensureDataStore();
     const list = store.goalAnalyses || [];
-    const userRecords = list.filter((r) => r.user_id === userId || !userId);
+    const userRecords = list.filter((r) => r.user_id === userId);
     if (userRecords.length === 0) return null;
-    // Sort descending by created_at
     userRecords.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     return userRecords[0];
+  },
+
+  getGoalAnalysisById: async (userId: string, id: string): Promise<GoalAnalysisRecord | null> => {
+    const store = ensureDataStore();
+    const list = store.goalAnalyses || [];
+    return list.find((r) => r.id === id && r.user_id === userId) || null;
   },
 
   saveGoalAnalysis: async (record: GoalAnalysisRecord): Promise<void> => {
     const store = ensureDataStore();
     if (!store.goalAnalyses) store.goalAnalyses = [];
-    const existingIdx = store.goalAnalyses.findIndex((r) => r.id === record.id);
+    const existingIdx = store.goalAnalyses.findIndex((r) => r.id === record.id && r.user_id === record.user_id);
     if (existingIdx >= 0) {
       store.goalAnalyses[existingIdx] = record;
     } else {
       store.goalAnalyses.unshift(record);
     }
-    // Keep max 50 goal analyses in local store
-    if (store.goalAnalyses.length > 50) {
-      store.goalAnalyses = store.goalAnalyses.slice(0, 50);
+    if (store.goalAnalyses.length > 200) {
+      store.goalAnalyses = store.goalAnalyses.slice(0, 200);
     }
     writeDataStore(store);
   },
 
-  updateGoalCompletedSteps: async (id: string, completedSteps: string[]): Promise<boolean> => {
+  updateGoalCompletedSteps: async (userId: string, id: string, completedSteps: string[]): Promise<boolean> => {
     const store = ensureDataStore();
     if (!store.goalAnalyses) return false;
-    const item = store.goalAnalyses.find((r) => r.id === id);
+    const item = store.goalAnalyses.find((r) => r.id === id && r.user_id === userId);
     if (item) {
       item.completed_steps = completedSteps;
       writeDataStore(store);
@@ -904,7 +1354,7 @@ export const db = {
   getGoalCertifications: async (userId: string, analysisId?: string): Promise<GoalCertificationRecord[]> => {
     const store = ensureDataStore();
     const list = store.goalCertifications || [];
-    return list.filter((r) => (r.user_id === userId || !userId) && (!analysisId || r.analysis_id === analysisId));
+    return list.filter((r) => r.user_id === userId && (!analysisId || r.analysis_id === analysisId));
   },
 
   upsertGoalCertification: async (record: GoalCertificationRecord): Promise<void> => {
@@ -930,11 +1380,11 @@ export const db = {
     cert: { name: string; issuer: string; issueDate: string; url?: string }
   ): Promise<void> => {
     const store = ensureDataStore();
-    if (!store.profile) return;
-    if (!store.profile.certifications) store.profile.certifications = [];
+    ensureUserWorkspaceInStore(store, userId);
+    const profile = store.profilesByUser[userId];
+    if (!profile.certifications) profile.certifications = [];
 
-    // Check if certification with same name already exists
-    const exists = store.profile.certifications.some(
+    const exists = profile.certifications.some(
       (c) => c.name.toLowerCase().trim() === cert.name.toLowerCase().trim()
     );
     if (!exists) {
@@ -945,8 +1395,8 @@ export const db = {
         issueDate: cert.issueDate,
         url: cert.url || '',
       };
-      store.profile.certifications.unshift(newCertItem);
-      store.profile.updatedAt = new Date().toISOString();
+      profile.certifications.unshift(newCertItem);
+      profile.updatedAt = new Date().toISOString();
       writeDataStore(store);
     }
   },

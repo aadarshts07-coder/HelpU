@@ -2,13 +2,18 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { triggerProfilePipeline } from '@/lib/pipeline';
 import { UserProfile } from '@/lib/types';
+import { requireAuthOr401 } from '@/lib/authServer';
+import { getEffectiveCandidateProfile } from '@/lib/activeCandidateProfile';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const profile = await db.getProfile();
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
+    const profile = await getEffectiveCandidateProfile(auth.user.id);
     return NextResponse.json(
       { profile },
       {
@@ -26,6 +31,9 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+
     const body: Partial<UserProfile> = await req.json();
 
     // Validation
@@ -47,12 +55,9 @@ export async function PUT(req: Request) {
       );
     }
 
-    // Persist to database
-    const updated = await db.updateProfile(body);
+    // Persist strictly under authenticated user's ID
+    const updated = await db.updateProfile(auth.user.id, body);
 
-    // Asynchronously trigger the debounced background pipeline
-    // This returns immediately so the HTTP response is instantaneous (<100ms)
-    // The pipeline debounces rapid saves within 3s into a single run
     triggerProfilePipeline(updated).catch((err) => {
       console.error('[API PUT /profile] Background pipeline trigger error:', err);
     });

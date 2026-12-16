@@ -1,19 +1,22 @@
 import nodemailer from 'nodemailer';
 import { ApplicationRecord } from './types';
 import { BRAND } from './config/brand';
+import { ensureEnvLoaded } from './env';
 
 function getTransporter() {
-  const host = process.env.SMTP_HOST;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const port = Number(process.env.SMTP_PORT) || 587;
+  ensureEnvLoaded();
+  const host =
+    process.env.SMTP_HOST?.trim() || process.env.EMAIL_SERVER_HOST?.trim() || 'smtp.gmail.com';
+  const user = process.env.SMTP_USER?.trim() || process.env.EMAIL_SERVER_USER?.trim() || '';
+  const pass = process.env.SMTP_PASS?.trim() || process.env.EMAIL_SERVER_PASSWORD?.trim() || '';
+  const port = Number(process.env.SMTP_PORT || process.env.EMAIL_SERVER_PORT) || 587;
 
-  if (!user || !pass || user.trim() === '') {
+  if (!user || !pass) {
     return null; // Development simulation
   }
 
   return nodemailer.createTransport({
-    host: host || 'smtp.gmail.com',
+    host,
     port,
     secure: port === 465,
     auth: { user, pass },
@@ -21,7 +24,15 @@ function getTransporter() {
 }
 
 function getSender() {
-  return process.env.SMTP_FROM || `"${BRAND.displayName} Security" <no-reply@${BRAND.name}>`;
+  ensureEnvLoaded();
+  const user = process.env.SMTP_USER?.trim() || process.env.EMAIL_SERVER_USER?.trim() || '';
+  return (
+    process.env.SMTP_FROM?.trim() ||
+    process.env.EMAIL_FROM?.trim() ||
+    (user
+      ? `"${BRAND.displayName} Security" <${user}>`
+      : `"${BRAND.displayName} Security" <no-reply@${BRAND.name}>`)
+  );
 }
 
 /**
@@ -120,6 +131,126 @@ export async function sendVerificationEmail({
 }
 
 /**
+ * 1b. Google Login 6-Digit Email Verification Code Template
+ */
+export async function sendLoginVerificationCodeEmail({
+  to,
+  name,
+  code,
+}: {
+  to: string;
+  name: string;
+  code: string;
+}): Promise<{
+  success: boolean;
+  simulated?: boolean;
+  messageId?: string;
+  errorCode?: string;
+  errorMessage?: string;
+}> {
+  const transporter = getTransporter();
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f8fc; margin: 0; padding: 24px; color: #0f172a; }
+        .card { max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
+        .header { background: linear-gradient(135deg, #4f46e5, #6366f1); padding: 28px 24px; color: #ffffff; text-align: center; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+        .content { padding: 32px 28px; line-height: 1.6; }
+        .otp-box { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 14px; padding: 22px 16px; text-align: center; margin: 24px 0; }
+        .otp-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #4338ca; margin-bottom: 8px; }
+        .otp-code { font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #312e81; margin: 4px 0; }
+        .expiry { font-size: 12px; font-weight: 600; color: #475569; margin-top: 8px; }
+        .ignore-note { font-size: 13px; color: #475569; background: #f8fafc; border-radius: 10px; padding: 12px 14px; border: 1px solid #e2e8f0; margin-top: 20px; }
+        .footer { background: #f8fafc; padding: 18px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <h1>${BRAND.displayName}</h1>
+          <p style="margin: 6px 0 0; opacity: 0.9; font-size: 13px;">Sign-In Verification Code</p>
+        </div>
+        <div class="content">
+          <p style="margin-top: 0;">Hi <strong>${name || 'there'}</strong>,</p>
+          <p>Use the verification code below to complete your sign-in to <strong>${BRAND.displayName}</strong>:</p>
+          <div class="otp-box">
+            <div class="otp-label">Your 6-Digit Verification Code</div>
+            <div class="otp-code">${code}</div>
+            <div class="expiry">Expires in 10 minutes • Single use only</div>
+          </div>
+          <p class="ignore-note">If you didn't request this, ignore this email.</p>
+        </div>
+        <div class="footer">
+          &copy; ${new Date().getFullYear()} ${BRAND.displayName} (${BRAND.tagline}). All rights reserved.
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  const plainText = [
+    `${BRAND.displayName} — Sign-In Verification Code`,
+    '',
+    `Hi ${name || 'there'},`,
+    '',
+    `Your 6-digit verification code is: ${code}`,
+    '',
+    'This code expires in 10 minutes and can only be used once.',
+    '',
+    "If you didn't request this, ignore this email.",
+  ].join('\n');
+
+  if (!transporter) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`\n================================================================`);
+      console.log(`[DEV EMAIL SIMULATION] Login OTP sent to: ${to}`);
+      console.log(`🔢 6-Digit Verification Code: ${code} (Expires in 10 minutes)`);
+      console.log(`================================================================\n`);
+      return { success: true, simulated: true };
+    }
+    console.error('[Email] SMTP credentials (SMTP_USER / SMTP_PASS) are missing in production.');
+    return {
+      success: false,
+      errorCode: 'smtp_not_configured',
+      errorMessage: 'SMTP_USER and SMTP_PASS are not configured on the server.',
+    };
+  }
+
+  try {
+    const info = await transporter.sendMail({
+      from: getSender(),
+      to,
+      subject: `${code} is your ${BRAND.displayName} verification code`,
+      text: plainText,
+      html,
+    });
+    return { success: true, messageId: info.messageId };
+  } catch (err: any) {
+    console.error('Failed to send login verification code email:', err);
+    const codeStr = String(err?.code || '');
+    if (codeStr === 'EAUTH' || err?.responseCode === 535) {
+      return {
+        success: false,
+        errorCode: 'smtp_auth_failed',
+        errorMessage:
+          'Gmail SMTP authentication failed. Check SMTP_USER and make sure SMTP_PASS is a 16-character Gmail App Password.',
+      };
+    }
+    return {
+      success: false,
+      errorCode: 'smtp_send_failed',
+      errorMessage: err?.message || 'Unable to deliver verification email via SMTP.',
+    };
+  }
+}
+
+/**
  * 2. Welcome Email Template
  */
 export async function sendWelcomeEmail({
@@ -146,7 +277,7 @@ export async function sendWelcomeEmail({
           <p>Your email has been successfully verified! Your workspace is active and protected with AES-256 session encryption.</p>
           <p>Here is what you can do right away:</p>
           <ul>
-            <li><strong>Complete Profile Builder:</strong> Add your education, experience, and top tech skills.</li>
+            <li><strong>Build or Upload Your Resume:</strong> Add your education, experience, and top tech skills in Resume Builder.</li>
             <li><strong>Set Application Safety:</strong> Configure Review Mode to approve every application before submission.</li>
             <li><strong>Simulate Interviews:</strong> Try our AI Interview Copilot with real-time STAR scoring.</li>
           </ul>

@@ -15,6 +15,7 @@ import {
   GoalAnalysisResult,
   RecommendedCertification,
 } from '@/lib/types';
+import { requireAuthOr401 } from '@/lib/authServer';
 import {
   CERTIFICATION_CATALOG,
   CERTIFICATION_CATALOG_MAP,
@@ -161,59 +162,58 @@ function enrichCertifications(
   allJobs: any[],
   userCertStatuses?: Map<string, any>
 ): RecommendedCertification[] {
-  return rawCerts
-    .map((c) => {
-      const catalogEntry = CERTIFICATION_CATALOG_MAP.get(c.certKey);
-      if (!catalogEntry) return null;
+  const enriched: RecommendedCertification[] = [];
+  for (const c of rawCerts) {
+    const catalogEntry = CERTIFICATION_CATALOG_MAP.get(c.certKey);
+    if (!catalogEntry) continue;
 
-      const mentions = countJobMentions(catalogEntry, allJobs);
-      const userStatusRecord = userCertStatuses?.get(c.certKey);
+    const mentions = countJobMentions(catalogEntry, allJobs);
+    const userStatusRecord = userCertStatuses?.get(c.certKey);
 
-      // Deep employer evidence lookup
-      const { evidence, matchScoreBefore, matchScoreAfter } = evidenceService.findEvidenceForCertification({
-        key: catalogEntry.key,
-        name: catalogEntry.name,
-        issuer: catalogEntry.issuer,
-        level: catalogEntry.level,
-        exam_code: catalogEntry.exam_code,
-        category: catalogEntry.category,
-        skills: catalogEntry.skills,
-        aliases: catalogEntry.aliases,
-        cost_usd_min: catalogEntry.cost_usd_min,
-        cost_usd_max: catalogEntry.cost_usd_max,
-        cost_currency: 'USD',
-        is_free: catalogEntry.is_free,
-        study_weeks: catalogEntry.study_weeks,
-        validity_years: catalogEntry.validity_years,
-        difficulty: catalogEntry.difficulty,
-        official_url: catalogEntry.official_url,
-        source_name: 'Verified Official Catalog',
-        source_url: catalogEntry.official_url,
-        fetched_at: new Date().toISOString(),
-        last_verified_at: catalogEntry.last_verified_at,
-        confidence: 0.99,
-        common_employers: catalogEntry.common_employers,
-      });
+    const { evidence, matchScoreBefore, matchScoreAfter } = evidenceService.findEvidenceForCertification({
+      key: catalogEntry.key,
+      name: catalogEntry.name,
+      issuer: catalogEntry.issuer,
+      level: catalogEntry.level,
+      exam_code: catalogEntry.exam_code,
+      category: catalogEntry.category,
+      skills: catalogEntry.skills,
+      aliases: catalogEntry.aliases,
+      cost_usd_min: catalogEntry.cost_usd_min,
+      cost_usd_max: catalogEntry.cost_usd_max,
+      cost_currency: 'USD',
+      is_free: catalogEntry.is_free,
+      study_weeks: catalogEntry.study_weeks,
+      validity_years: catalogEntry.validity_years,
+      difficulty: catalogEntry.difficulty,
+      official_url: catalogEntry.official_url,
+      source_name: 'Verified Official Catalog',
+      source_url: catalogEntry.official_url,
+      fetched_at: new Date().toISOString(),
+      last_verified_at: catalogEntry.last_verified_at,
+      confidence: 0.99,
+      common_employers: catalogEntry.common_employers,
+    });
 
-      return {
-        certKey: c.certKey,
-        closesGaps: c.closesGaps || [],
-        whyForGoal: c.whyForGoal,
-        roadmapPhase: c.roadmapPhase || 'quickWins',
-        tags: c.tags || ['best_roi'],
-        readinessBonus: c.readinessBonus || 4,
-        catalogEntry,
-        openJobsMentionCount: evidence.totalMentionCount || mentions,
-        userStatus: userStatusRecord?.status || 'not_started',
-        targetDate: userStatusRecord?.target_date || undefined,
-        earnedDate: userStatusRecord?.earned_date || undefined,
-        credentialUrl: userStatusRecord?.credential_url || undefined,
-        matchScoreBefore,
-        matchScoreAfter,
-        evidence: evidence as any,
-      };
-    })
-    .filter((c): c is RecommendedCertification => c !== null);
+    enriched.push({
+      certKey: c.certKey,
+      closesGaps: c.closesGaps || [],
+      whyForGoal: c.whyForGoal,
+      roadmapPhase: c.roadmapPhase || 'quickWins',
+      tags: c.tags || ['best_roi'],
+      readinessBonus: c.readinessBonus || 4,
+      catalogEntry,
+      openJobsMentionCount: evidence.totalMentionCount || mentions,
+      userStatus: userStatusRecord?.status || 'not_started',
+      targetDate: userStatusRecord?.target_date || undefined,
+      earnedDate: userStatusRecord?.earned_date || undefined,
+      credentialUrl: userStatusRecord?.credential_url || undefined,
+      matchScoreBefore,
+      matchScoreAfter,
+      evidence: evidence as any,
+    });
+  }
+  return enriched;
 }
 
 // ================= ANTHROPIC CLIENT HELPER =================
@@ -259,30 +259,30 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
 
   const gaps: z.infer<typeof GapCardSchema>[] = [];
 
-  // Gap 1: Distributed Systems or Frontend Architecture
+  // Gap 1: Core Technical Depth & Performance (Simple, beginner-friendly language)
   if (isBackend || (!isFrontend && isSenior)) {
     gaps.push({
       id: 'gap_1_scale',
-      category: 'Distributed Systems & Scale',
-      title: 'High-Throughput Caching & Database Sharding Patterns',
+      category: 'Backend & Performance',
+      title: 'Handling Heavy Traffic & Fast Database Responses',
       severity: 'high',
-      resumeNow: 'Mentions relational PostgreSQL CRUD queries and general database design, but lacks explicit proof of distributed caching or handling concurrency bottlenecks (>5,000 QPS).',
-      goalNeeds: `${goal} roles require proven ownership of low-latency caching tiers (Redis/Memcached), cache invalidation strategies, database connection pooling, and sub-50ms p99 SLAs.`,
-      whyItMatters: 'Senior engineering panels aggressively drill into cache-aside vs write-through consistency and failure domain isolation during technical screens.',
+      resumeNow: 'Your resume shows basic database queries, but does not yet prove you can keep apps fast when thousands of users visit at the same time.',
+      goalNeeds: `For ${goal}, employers want to see that you know how to speed up slow database queries using caching (such as Redis) and clean API design.`,
+      whyItMatters: 'Hiring managers look for proof that your apps stay fast and reliable as real user traffic grows.',
       actionSteps: [
         {
           id: 'step_1_1',
-          text: 'Architect an open-source reference microservice demonstrating Redis cache-aside with write-through consistency and benchmarked p99 latency under load.',
+          text: 'Build one small demo API that saves frequent results in Redis cache so pages load in under 50ms.',
           phase: 'week_1_2',
         },
         {
           id: 'step_1_2',
-          text: 'Rewrite existing experience bullets into quantified XYZ impact: "Reduced database CPU load by 54% and p99 query latency from 340ms to 38ms by designing a multi-tier caching layer."',
+          text: 'Update your resume bullets with real numbers (example: "Made API 2x faster by adding database indexes and caching").',
           phase: 'week_1_2',
         },
         {
           id: 'step_1_3',
-          text: 'Document failover strategies, circuit breakers, and rate-limiting middleware in a short technical system design RFC.',
+          text: 'Write a short README explaining how your project handles errors or sudden traffic spikes.',
           phase: 'week_3_6',
         },
       ],
@@ -290,101 +290,101 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
   } else {
     gaps.push({
       id: 'gap_1_fe_scale',
-      category: 'Web Performance & Architecture',
-      title: 'Core Web Vitals & Production Micro-Frontend Orchestration',
+      category: 'Frontend & Speed',
+      title: 'Fast Page Loading & Accessible User Interfaces',
       severity: 'high',
-      resumeNow: 'Shows proficiency in React and component development, but lacks quantifiable evidence of optimizing Core Web Vitals (LCP < 1.8s, INP < 200ms) on high-traffic consumer web surfaces.',
-      goalNeeds: `For ${goal}, top tech companies require deep mastery of server components (RSC), asset waterfall elimination, dynamic code-splitting, and real-user monitoring (RUM).`,
-      whyItMatters: 'Staff and Senior frontend interviews test deep browser rendering pipelines, memory leak profiling, and bundle tree-shaking over basic UI syntax.',
+      resumeNow: 'Your resume shows you can build React pages, but does not mention measurable page-speed improvements or accessibility checks.',
+      goalNeeds: `For ${goal}, teams want engineers who keep pages fast (quick first load) and easy to use with keyboard navigation.`,
+      whyItMatters: 'Companies care about speed and usability because slow or hard-to-use pages cause users to leave.',
       actionSteps: [
         {
           id: 'step_1_1',
-          text: 'Profile and record performance benchmarks achieving 98+ Google Lighthouse scores with Next.js App Router and dynamic code chunking.',
+          text: 'Test one of your projects with Google Lighthouse and optimize images and code splitting until performance is above 90.',
           phase: 'week_1_2',
         },
         {
           id: 'step_1_2',
-          text: 'Revise resume bullets to highlight metric gains: "Boosted Core Web Vitals to 99th percentile across 2M+ visits, cutting Largest Contentful Paint by 42%."',
+          text: 'Add simple impact numbers to your resume (example: "Cut page load time by 40% using lazy loading").',
           phase: 'week_1_2',
         },
         {
           id: 'step_1_3',
-          text: 'Create an accessible, keyboard-navigable component design system adhering to WCAG 2.1 AA specifications.',
+          text: 'Check that your buttons, forms, and menus work smoothly with keyboard Tab navigation.',
           phase: 'week_3_6',
         },
       ],
     });
   }
 
-  // Gap 2: Leadership
+  // Gap 2: Project Impact & Ownership
   gaps.push({
     id: 'gap_2_leadership',
-    category: 'Engineering Leadership & Cross-Functional Impact',
-    title: 'Cross-Functional Technical Direction & Architecture RFC Ownership',
+    category: 'Impact & Ownership',
+    title: 'Showing Measurable Results on Your Resume',
     severity: 'high',
-    resumeNow: 'Framed primarily around individual task delivery and ticket completion rather than driving technical roadmaps, writing architecture RFCs, or mentoring engineers.',
-    goalNeeds: `Hiring committees for ${goal} seek candidates who demonstrate business acumen, cross-team alignment with Product & Design, and proactive technical risk mitigation.`,
-    whyItMatters: 'Candidates without demonstrable project sponsorship and architectural RFC ownership are frequently down-leveled to mid-level roles.',
+    resumeNow: 'Your resume mostly lists tasks you did and tools you used, rather than showing the final result or business value you created.',
+    goalNeeds: `For ${goal}, recruiters want to see clear results (time saved, bugs fixed, users served) and examples where you helped teammates.`,
+    whyItMatters: 'Recruiters scan resumes in 10 seconds; clear results help you stand out from applicants with the same skills list.',
     actionSteps: [
       {
         id: 'step_2_1',
-        text: 'Reframe projects on your resume around business KPIs (churn reduction, developer velocity, infrastructure cost savings) rather than tools alone.',
+        text: 'Rewrite each project bullet using this simple pattern: "Built X using Y, which helped Z happen".',
         phase: 'week_1_2',
       },
       {
         id: 'step_2_2',
-        text: 'Draft and publish a technical RFC template detailing trade-offs, security postures, and migration rollbacks for an ambitious feature.',
+        text: 'Write a clear 1-page project summary showing what problem you solved and why you chose your tech stack.',
         phase: 'week_3_6',
       },
       {
         id: 'step_2_3',
-        text: 'Add explicit mentorship accomplishments: "Mentored 3 junior/mid engineers and established team-wide TypeScript & automated testing standards."',
+        text: 'Mention any teamwork examples such as reviewing code, writing docs, or helping newer teammates.',
         phase: 'week_1_2',
       },
     ],
   });
 
-  // Gap 3: Cloud & Observability
+  // Gap 3: Cloud & Deployment Basics
   gaps.push({
     id: 'gap_3_cloud',
-    category: 'Cloud Infrastructure & Observability',
-    title: 'Automated CI/CD Pipelines, Docker Containerization & OpenTelemetry',
+    category: 'Cloud & Deployment',
+    title: 'Automated Testing & Deploying Apps to the Cloud',
     severity: 'medium',
-    resumeNow: 'Mentions cloud platforms generally, but lacks concrete metrics regarding automated canary deployments, telemetry tracing, or infrastructure-as-code.',
-    goalNeeds: 'Strong familiarity with modern observability stacks (Prometheus, OpenTelemetry, Datadog), containerization, and zero-downtime blue/green deployment workflows.',
-    whyItMatters: 'Modern engineering organizations expect engineers to own their code in production with automated alerting, MTTR reduction, and monitoring.',
+    resumeNow: 'Your resume does not clearly show how you deploy your apps automatically or catch bugs before users see them.',
+    goalNeeds: 'Employers appreciate engineers who can containerize an app (Docker), run automated checks (GitHub Actions), and monitor errors.',
+    whyItMatters: 'Teams can trust your code faster when automated tests and clean cloud deployments are part of your workflow.',
     actionSteps: [
       {
         id: 'step_3_1',
-        text: 'Set up an automated GitHub Actions CI/CD workflow with linting, unit test coverage gates (>85%), and automated preview deployments.',
+        text: 'Add a free GitHub Actions workflow to your main project so tests run automatically whenever you push code.',
         phase: 'week_1_2',
       },
       {
         id: 'step_3_2',
-        text: 'Add structured logging, health check endpoints, and distributed tracing instrumentation to your featured portfolio project.',
+        text: 'Add a basic Dockerfile and clear deployment steps in your GitHub README.',
         phase: 'week_3_6',
       },
     ],
   });
 
-  // Gap 4: Interview Polish
+  // Gap 4: Interview Preparation
   gaps.push({
     id: 'gap_4_narrative',
-    category: 'Interview Polish & Thought Leadership',
-    title: 'System Design Narrative Polish & Public Technical Artifacts',
+    category: 'Interview Polish',
+    title: 'Clear Project Stories & Architecture Walkthroughs',
     severity: 'low',
-    resumeNow: 'GitHub profile and resume show solid technical projects, but lack concise one-paragraph architectural diagrams or public system design write-ups.',
-    goalNeeds: 'Polished technical elevator pitch, clean public repository readmes with architecture diagrams, and prepared STAR interview stories.',
-    whyItMatters: 'Clear verbal and visual communication of system design concepts is the deciding factor between a standard hire and an offer with top-band equity compensation.',
+    resumeNow: 'Your skills are solid, but adding simple architecture diagrams and practiced project stories will make interviews much easier.',
+    goalNeeds: 'Confidence explaining your past projects in 2 minutes and sketching how data flows from frontend to backend.',
+    whyItMatters: 'Clear, simple explanations help interviewers immediately understand your skill level.',
     actionSteps: [
       {
         id: 'step_4_1',
-        text: 'Prepare 4 high-stakes STAR behavioral narratives emphasizing conflict resolution, architectural pivots, and critical production outage post-mortems.',
+        text: 'Practice 4 short stories (Problem → What I Did → Result) in Interview Copilot.',
         phase: 'week_7_plus',
       },
       {
         id: 'step_4_2',
-        text: 'Add a clean Mermaid or SVG system architecture diagram to your primary open-source portfolio repository.',
+        text: 'Add a simple flowchart image showing how your best project works in your GitHub repository.',
         phase: 'week_7_plus',
       },
     ],
@@ -394,31 +394,31 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       phaseId: 'week_1_2',
       title: 'Weeks 1–2: Quick Wins',
-      subtitle: 'Resume reframing, high-impact XYZ metrics & immediate positioning',
+      subtitle: 'Make your resume clearer and add automated checks',
       items: [
-        'Audit all past experience bullets and inject quantifiable throughput, latency, and business metrics.',
-        `Align headline and keywords specifically targeting "${goal}" to achieve a 90%+ ATS score.`,
-        'Set up automated GitHub Actions CI/CD pipeline on personal repositories.',
+        'Update your resume bullets so every point shows what you built and the result you achieved.',
+        `Match your headline and top skills directly to "${goal}" so job filters find you easily.`,
+        'Add an automated GitHub Actions check to your top project.',
       ],
     },
     {
       phaseId: 'week_3_6',
       title: 'Weeks 3–6: Build Proof',
-      subtitle: 'Tangible architecture artifacts & live deployed reference projects',
+      subtitle: 'Create a real project and start a beginner-friendly certification',
       items: [
-        'Build and publish a production-grade reference microservice with caching, rate limiting, and observability.',
-        'Draft an engineering RFC demonstrating deep technical decision-making and trade-off analysis.',
-        'Conduct 3 timed system design simulations tackling high-traffic scale scenarios.',
+        'Deploy one clean portfolio project with caching, clean error messages, and a simple README diagram.',
+        'Start studying for one high-value certification recommended below to prove your skills.',
+        'Practice 3 mock technical and HR questions in Interview Copilot.',
       ],
     },
     {
       phaseId: 'week_7_plus',
-      title: 'Weeks 7+: Polish & Showcase',
-      subtitle: 'Interview narratives, system design simulations & targeted outreach',
+      title: 'Weeks 7+: Polish & Apply',
+      subtitle: 'Finish your stories, earn your badge, and apply with confidence',
       items: [
-        'Rehearse STAR behavioral leadership stories emphasizing mentorship and cross-functional ownership.',
-        'Initiate targeted outreach to engineering managers and talent partners at target firms.',
-        'Finalize portfolio showcase with system architecture diagrams and live demo links.',
+        'Practice explaining your best project clearly in under 2 minutes.',
+        'Add your earned certification and project links to your resume.',
+        'Apply to matching jobs on the Job page and track progress in Application Tracker.',
       ],
     },
   ];
@@ -428,7 +428,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       certKey: 'aws-saa',
       closesGaps: [0, 2],
-      whyForGoal: `Validates deep cloud architecture and high-availability patterns required for ${goal}, instantly boosting recruiter screening rates.`,
+      whyForGoal: `Teaches you how cloud apps stay online and fast—one of the top badges recruiters look for when hiring for ${goal}.`,
       roadmapPhase: 'quickWins',
       tags: ['best_roi', 'most_requested'],
       readinessBonus: 5,
@@ -436,7 +436,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       certKey: 'terraform-assoc',
       closesGaps: [2],
-      whyForGoal: 'Proves your ability to automate cloud infrastructure as code in under 3 weeks of study, filling a direct gap in modern DevOps workflows.',
+      whyForGoal: 'A quick 2–3 week badge that shows companies you can set up cloud servers safely with simple configuration files.',
       roadmapPhase: 'quickWins',
       tags: ['fastest', 'best_roi'],
       readinessBonus: 4,
@@ -444,7 +444,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       certKey: 'ckad',
       closesGaps: [0, 2],
-      whyForGoal: 'Demonstrates hands-on container orchestration and microservice deployment under strict time limits, respected by top-tier engineering hiring teams.',
+      whyForGoal: 'Shows employers you can run and fix apps inside containers (Kubernetes), great for modern backend and platform roles.',
       roadmapPhase: 'buildProof',
       tags: ['most_requested'],
       readinessBonus: 5,
@@ -452,7 +452,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       certKey: 'fcc-fullstack',
       closesGaps: [0],
-      whyForGoal: '100% free verified credential showcasing end-to-end full stack architecture with verifiable projects you can link directly in your resume.',
+      whyForGoal: 'A 100% free, beginner-friendly certificate where you build real projects you can show right on your resume.',
       roadmapPhase: 'quickWins',
       tags: ['free'],
       readinessBonus: 3,
@@ -460,7 +460,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
     {
       certKey: 'github-actions',
       closesGaps: [2],
-      whyForGoal: 'Solidifies automated continuous integration and testing credentials in a fast 2-week exam that hiring managers look for on modern CI/CD stacks.',
+      whyForGoal: 'Fast 2-week certificate proving you can automate code testing and deployment with GitHub.',
       roadmapPhase: 'quickWins',
       tags: ['fastest'],
       readinessBonus: 3,
@@ -469,7 +469,7 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
 
   return {
     readinessScore: baseline,
-    summary: `Your profile demonstrates strong foundational capabilities, but reaching "${goal}" within ${timeline} requires bridging ${gaps.filter((g) => g.severity === 'high').length} high-impact technical and leadership gaps. Focus on concrete architectural scale metrics and targeted credentials to position yourself as an immediate day-one contributor.`,
+    summary: `You already have a good starting base! To reach "${goal}" within ${timeline}, focus on closing ${gaps.filter((g) => g.severity === 'high').length} main gaps using simple, step-by-step improvements: show measurable results on your resume, deploy one clean project, and complete 1–2 relevant certifications below.`,
     stats: {
       gapsFound: gaps.length,
       highImpactCount: gaps.filter((g) => g.severity === 'high').length,
@@ -490,9 +490,9 @@ function generateFallbackGoalAnalysis(goal: string, timeline: string, resumeText
  */
 export async function GET(req: Request) {
   try {
-    const sessionCookie = req.headers.get('cookie') || '';
-    const userIdMatch = sessionCookie.match(/helpu_session=([^;]+)/);
-    const userId = userIdMatch ? userIdMatch[1].trim() : 'usr_demo_101';
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
 
     // 1. Try Supabase first
     let record = await fetchGoalAnalysisFromSupabase(userId);
@@ -580,10 +580,10 @@ export async function GET(req: Request) {
  */
 export async function POST(req: Request) {
   try {
-    // 1. Authenticate user
-    const cookieHeader = req.headers.get('cookie') || '';
-    const userIdMatch = cookieHeader.match(/helpu_session=([^;]+)/);
-    const userId = userIdMatch && userIdMatch[1] !== 'logged_out' ? userIdMatch[1].trim() : 'usr_demo_101';
+    // 1. Authenticate user strictly from signed session
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
 
     // 2. Rate-limit endpoint
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '127.0.0.1';
@@ -751,6 +751,10 @@ Return ONLY the raw JSON object. Do not include markdown codeblocks or conversat
  */
 export async function PATCH(req: Request) {
   try {
+    const { auth, errorResponse } = await requireAuthOr401(req);
+    if (errorResponse) return errorResponse;
+    const userId = auth.user.id;
+
     const body = await req.json();
     const { id, completed_steps } = body;
 
@@ -758,10 +762,10 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Valid id and completed_steps array required' }, { status: 400 });
     }
 
-    // Persist to Supabase and Local Store in parallel
+    // Persist to Supabase and Local Store in parallel (strictly filtered by userId)
     await Promise.all([
-      updateSupabaseCompletedSteps(id, completed_steps),
-      db.updateGoalCompletedSteps(id, completed_steps),
+      updateSupabaseCompletedSteps(id, userId, completed_steps),
+      db.updateGoalCompletedSteps(userId, id, completed_steps),
     ]);
 
     return NextResponse.json({ success: true, id, completed_steps });

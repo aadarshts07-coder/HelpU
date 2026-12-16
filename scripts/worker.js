@@ -2,6 +2,8 @@
  * Standalone BullMQ Background Worker for HELP U
  * Run with: npm run worker
  */
+require('dotenv').config({ path: '.env' });
+require('dotenv').config({ path: '.env.local', override: true });
 const { Worker } = require('bullmq');
 const IORedis = require('ioredis');
 
