@@ -212,7 +212,7 @@ export default function DashboardPage() {
               icon={AlertTriangle}
               badge="Needs Action"
               badgeColor="rose"
-              subtitle="Apply on site / verify"
+              subtitle="Apply / verify"
               index={3}
             />
 
@@ -316,9 +316,11 @@ export default function DashboardPage() {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-extrabold text-sm text-slate-900">{app.jobTitle}</span>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                          {app.portal}
-                        </span>
+                        {(app as any).sourceBadge === 'Official Careers Site' && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+                            Official Careers Site
+                          </span>
+                        )}
                         <SpeedometerGauge
                           value={app.matchScore}
                           size="sm"

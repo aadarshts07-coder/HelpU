@@ -3,17 +3,26 @@ import { z } from 'zod';
 import { requireAuthOr401 } from '@/lib/authServer';
 import { checkRateLimit } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { aggregateJobsFromAllSources } from '@/lib/pipeline/aggregator';
-import { fetchFromRegisteredPortals } from '@/lib/portals/registry';
 import { getEmployerDirectJobs } from '@/app/api/jobs/direct/route';
 import { loadAllJobsFromStore } from '@/lib/pipeline/store';
 import { getDailyExchangeRates } from '@/lib/exchangeRates';
 import { convertSalaryToInr } from '@/lib/currency';
-import { buildExternalBoardCards } from '@/lib/findJobsUrls';
+import {
+  deduplicateCareerJobs,
+  getEmployerFacets,
+  getUnifiedCareersCached,
+} from '@/lib/careers/aggregator';
+import {
+  buildOpaqueJobId,
+  canonicalizeEmployerUrl,
+  extractSkillsFromDescription,
+  isDirectCompanyPortal,
+  toPublic,
+} from '@/lib/careers/sanitizer';
+import type { CareerJob } from '@/lib/careers/types';
 import {
   buildBroaderSearchSuggestions,
   classifySubmissionSupport,
-  JobMatchResult,
   ResumeSearchProfile,
   scoreJobAgainstResumeCriteria,
 } from '@/lib/resumeJobMatcher';
@@ -29,13 +38,62 @@ const MatchJobsPayloadSchema = z.object({
   workMode: z.enum(['all', 'remote', 'hybrid', 'onsite']).default('all'),
 });
 
-function simplifyRoleQuery(title: string, skills: string[]): string {
-  const cleaned = title
-    .replace(/\b(senior|sr\.?|staff|principal|lead|junior|jr\.?|i{1,3})\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (cleaned.length >= 3) return cleaned;
-  return skills[0] || 'Software Engineer';
+function toCareerJobFromStored(job: NormalizedJob): CareerJob {
+  const direct = isDirectCompanyPortal(job.source);
+  const rawUrl = job.url || '';
+  const canonicalUrl = canonicalizeEmployerUrl(rawUrl, job.company, job.title);
+  const skills = extractSkillsFromDescription(
+    job.description,
+    job.title,
+    Array.isArray(job.requirements) ? job.requirements : []
+  );
+
+  return {
+    id: buildOpaqueJobId(job.company, job.title, job.location, job.id),
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    country: job.country,
+    state: job.state,
+    city: job.city,
+    latitude: job.latitude,
+    longitude: job.longitude,
+    distance_km: job.distance_km,
+    workMode: job.work_mode,
+    work_mode: job.work_mode,
+    type: job.type,
+    job_type: job.type,
+    description: job.description,
+    skills,
+    requirements:
+      Array.isArray(job.requirements) && job.requirements.length > 0
+        ? job.requirements
+        : skills.slice(0, 6),
+    tags: job.tags,
+    postedAt: job.posted_at,
+    posted_at: job.posted_at,
+    applyUrl: canonicalUrl || rawUrl,
+    url: canonicalUrl || rawUrl,
+    isOfficialCareersSite: direct,
+    officialCareersBadge: direct ? 'Official Careers Site' : null,
+    canAutoSubmit: false,
+    requiresManualAction: Boolean(job.requires_manual_login),
+    experience_level: job.experience_level,
+    salary_or_stipend: job.salary_or_stipend || 'Not disclosed',
+    salary_currency: job.salary_currency,
+    salary_min: job.salary_min,
+    salary_max: job.salary_max,
+    salary_period: job.salary_period,
+    salary_inr: job.salary_inr,
+    is_paid: job.is_paid,
+    duration: job.duration,
+    _source: job.source || 'aggregator',
+    _internalMeta: {
+      originKind: direct ? 'company_portal' : 'job_platform',
+      rawApplyUrl: rawUrl,
+      canonicalEmployerUrl: canonicalUrl || undefined,
+    },
+  };
 }
 
 export async function POST(req: Request) {
@@ -61,83 +119,29 @@ export async function POST(req: Request) {
     }
 
     const criteria: ResumeSearchProfile = parsed.data;
-    const broaderQuery = simplifyRoleQuery(criteria.jobTitle, criteria.skills);
 
-    const queriesToRun = Array.from(
-      new Set([criteria.jobTitle, broaderQuery].filter((q) => q.trim().length > 0))
-    );
-
-    const withSoftTimeout = <T,>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
-      Promise.race([
-        promise.catch(() => fallback),
-        new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
-      ]);
-
-    const [portalRes, aggPrimary, aggSecondary] = await Promise.all([
-      withSoftTimeout(
-        fetchFromRegisteredPortals('all', {
-          query: queriesToRun[0],
-          location: criteria.location,
-          workMode: criteria.workMode === 'all' ? 'all' : criteria.workMode,
-          experienceLevel: criteria.experienceLevel === 'intern' ? 'internship' : criteria.experienceLevel,
-          type: 'all',
-          page: 1,
-          limit: 40,
-        }),
-        6000,
-        { jobs: [], errors: { registeredPortals: 'Timed out after 6s' } } as any
-      ),
-      withSoftTimeout(
-        aggregateJobsFromAllSources({
-          query: queriesToRun[0],
-          workMode: criteria.workMode === 'all' ? 'all' : criteria.workMode,
-          limit: 60,
-          page: 1,
-        }),
-        6000,
-        { jobs: [], sourceStats: {}, sourceErrors: { aggregator: 'Timed out after 6s' } }
-      ),
-      queriesToRun[1]
-        ? withSoftTimeout(
-            aggregateJobsFromAllSources({
-              query: queriesToRun[1],
-              workMode: criteria.workMode === 'all' ? 'all' : criteria.workMode,
-              limit: 40,
-              page: 1,
-            }),
-            6000,
-            { jobs: [], sourceStats: {}, sourceErrors: {} }
-          )
-        : Promise.resolve({ jobs: [], sourceStats: {}, sourceErrors: {} }),
-    ]);
-
-    const directJobs = getEmployerDirectJobs();
-    const pipelineJobs = loadAllJobsFromStore();
-    const combinedRaw: NormalizedJob[] = [
-      ...aggPrimary.jobs,
-      ...aggSecondary.jobs,
-      ...portalRes.jobs,
-      ...directJobs,
-      ...pipelineJobs,
-    ];
-
-    const [fxRates, settings] = await Promise.all([
+    // Serve from pre-warmed 30-min SWR unified cache so results stay fast (< 1s)
+    const [{ jobs: unifiedCachedJobs, cached }, fxRates, settings] = await Promise.all([
+      getUnifiedCareersCached(),
       getDailyExchangeRates(),
       db.getSettings(auth.user.id),
     ]);
+
+    const directJobs = getEmployerDirectJobs().map(toCareerJobFromStored);
+    const pipelineJobs = loadAllJobsFromStore().map(toCareerJobFromStored);
+    const uniqueJobs = deduplicateCareerJobs([
+      ...unifiedCachedJobs,
+      ...directJobs,
+      ...pipelineJobs,
+    ]);
+
     const blacklistSet = new Set(
       (settings.blacklistedCompanies || []).map((c) => c.toLowerCase().trim())
     );
 
-    // Deduplicate and enrich INR salary
-    const seen = new Set<string>();
-    const uniqueJobs: NormalizedJob[] = [];
-    for (const job of combinedRaw) {
-      const dedupeKey = `${(job.company || '').toLowerCase().trim()}_${(job.title || '').toLowerCase().trim()}_${(job.location || '').toLowerCase().trim()}`;
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-
-      const salary_inr =
+    const enrichedPool = uniqueJobs.map((job) => ({
+      ...job,
+      salary_inr:
         job.salary_inr ||
         convertSalaryToInr(
           {
@@ -148,20 +152,16 @@ export async function POST(req: Request) {
             period: job.salary_period,
           },
           fxRates
-        );
+        ),
+    }));
 
-      uniqueJobs.push({ ...job, salary_inr });
-    }
-
-    // Apply optional workMode & location filters while preserving matching results
     const locLower = criteria.location.trim().toLowerCase();
-    const filteredPool = uniqueJobs.filter((job) => {
+    const filteredPool = enrichedPool.filter((job) => {
       if (criteria.workMode !== 'all' && job.work_mode !== criteria.workMode) {
         return false;
       }
       if (locLower) {
         const jobLoc = `${job.location || ''} ${job.city || ''} ${job.state || ''} ${job.country || ''}`.toLowerCase();
-        // Allow explicit matching location or Remote when workMode is not strictly onsite
         if (!jobLoc.includes(locLower) && !(criteria.workMode !== 'onsite' && job.work_mode === 'remote')) {
           return false;
         }
@@ -169,10 +169,39 @@ export async function POST(req: Request) {
       return true;
     });
 
-    const scored: JobMatchResult[] = [];
+    const scored: Array<{
+      job: CareerJob;
+      matchScore: number;
+      matchedSkills: string[];
+      missingSkills: string[];
+    }> = [];
+
     for (const job of filteredPool) {
+      const matcherInput: NormalizedJob = {
+        id: job.id,
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        country: job.country,
+        state: job.state,
+        city: job.city,
+        latitude: job.latitude,
+        longitude: job.longitude,
+        distance_km: job.distance_km,
+        work_mode: job.work_mode,
+        type: job.type,
+        salary_or_stipend: job.salary_or_stipend,
+        salary_inr: job.salary_inr,
+        posted_at: job.posted_at,
+        source: job._source as any,
+        url: job.applyUrl,
+        tags: job.skills,
+        description: job.description,
+        requirements: job.requirements,
+        experience_level: job.experience_level,
+      };
       const { isRelevant, matchScore, matchedSkills, missingSkills } =
-        scoreJobAgainstResumeCriteria(job, criteria);
+        scoreJobAgainstResumeCriteria(matcherInput, criteria);
       if (!isRelevant) continue;
       scored.push({
         job,
@@ -187,55 +216,41 @@ export async function POST(req: Request) {
       return new Date(b.job.posted_at).getTime() - new Date(a.job.posted_at).getTime();
     });
 
-    const topMatches = scored.slice(0, 40).map((item) => {
-      const policy = classifySubmissionSupport(item.job.source, item.job.url);
+    const companies = getEmployerFacets(scored.map((s) => s.job));
+
+    const topMatches = scored.slice(0, 60).map((item) => {
+      const policy = classifySubmissionSupport(item.job._source, item.job.applyUrl);
+      const publicJob = toPublic(item.job);
       return {
-        ...item,
-        isBlacklisted: blacklistSet.has((item.job.company || '').toLowerCase().trim()),
+        job: publicJob,
+        matchScore: item.matchScore,
+        matchedSkills: item.matchedSkills,
+        missingSkills: item.missingSkills,
+        isBlacklisted: blacklistSet.has((publicJob.company || '').toLowerCase().trim()),
         supportsDirectSubmit: policy.canAutoSubmit,
         applyPolicyReason: policy.reason,
       };
     });
 
-    const findJobsQuery = {
-      jobTitle: criteria.jobTitle,
-      location: criteria.location,
-      workMode: criteria.workMode,
-      experienceLevel: criteria.experienceLevel === 'intern' ? ('internship' as const) : criteria.experienceLevel,
-      jobType: 'all' as const,
-    };
-
-    const boardCounts: Record<string, number> = {};
-    for (const m of topMatches) {
-      const sKey = (m.job.source || '').replace(/\s+/g, '').toLowerCase();
-      boardCounts[sKey] = (boardCounts[sKey] || 0) + 1;
-    }
-
-    const externalBoards = buildExternalBoardCards(findJobsQuery).map((card) => ({
-      ...card,
-      liveMatchCount: boardCounts[card.sourceFilterKey] || 0,
-    }));
-
     const broaderSuggestions =
       topMatches.length === 0 ? buildBroaderSearchSuggestions(criteria) : [];
 
     console.info(
-      `[API POST /api/resume-builder/match-jobs] user=${auth.user.id} role="${criteria.jobTitle}" pool=${uniqueJobs.length} matches=${topMatches.length}`
+      `[API POST /api/resume-builder/match-jobs] user=${auth.user.id} role="${criteria.jobTitle}" pool=${uniqueJobs.length} matches=${topMatches.length} cached=${cached}`
     );
 
     return NextResponse.json({
       matches: topMatches,
       totalMatches: scored.length,
-      externalBoards,
+      companies,
+      cached,
       broaderSuggestions,
       exchangeRateMeta: fxRates
         ? {
             rateDate: fxRates.rateDate,
             isFallback: fxRates.isFallback,
-            source: fxRates.source,
           }
         : null,
-      sourceWarnings: Object.keys({ ...portalRes.errors, ...aggPrimary.sourceErrors }),
     });
   } catch (err: any) {
     console.error('[API POST /api/resume-builder/match-jobs] Error:', err);

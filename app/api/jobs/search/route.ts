@@ -5,6 +5,7 @@ import { requireAuthOr401 } from '@/lib/authServer';
 import { getDailyExchangeRates } from '@/lib/exchangeRates';
 import { convertSalaryToInr } from '@/lib/currency';
 import { getEffectiveCandidateProfile } from '@/lib/activeCandidateProfile';
+import { sanitizeApplicationForPublic } from '@/lib/careers/sanitizer';
 
 export async function GET(req: Request) {
   try {
@@ -28,16 +29,18 @@ export async function GET(req: Request) {
       getDailyExchangeRates(),
     ]);
     const blacklistSet = new Set(settings.blacklistedCompanies.map(c => c.toLowerCase()));
-    const enriched = jobs.map(j => ({
-      ...j,
-      isBlacklisted: blacklistSet.has(j.company.toLowerCase()),
-      salaryInr: convertSalaryToInr({ raw: j.salary }, rates),
-    }));
+    const enriched = jobs.map(j =>
+      sanitizeApplicationForPublic({
+        ...j,
+        isBlacklisted: blacklistSet.has(j.company.toLowerCase()),
+        salaryInr: convertSalaryToInr({ raw: j.salary }, rates),
+      })
+    );
 
     return NextResponse.json({
       jobs: enriched,
       count: enriched.length,
-      exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback, source: rates.source } : null,
+      exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback } : null,
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -57,10 +60,12 @@ export async function POST(req: Request) {
     });
     const saved = await db.saveJobs(newJobs);
     const rates = await getDailyExchangeRates();
-    const enriched = saved.map(j => ({
-      ...j,
-      salaryInr: convertSalaryToInr({ raw: j.salary }, rates),
-    }));
+    const enriched = saved.map(j =>
+      sanitizeApplicationForPublic({
+        ...j,
+        salaryInr: convertSalaryToInr({ raw: j.salary }, rates),
+      })
+    );
     return NextResponse.json({ jobs: enriched, count: enriched.length });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

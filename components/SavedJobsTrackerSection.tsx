@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { buildExternalBoardCards } from '@/lib/findJobsUrls';
 import { SavedTrackedJob, TrackedJobStatus } from '@/lib/userToolsStore';
 import JobSalaryDisplay from '@/components/JobSalaryDisplay';
 
@@ -65,7 +64,7 @@ export default function SavedJobsTrackerSection({
   const [manualCompany, setManualCompany] = useState('');
   const [manualLocation, setManualLocation] = useState('');
   const [manualSalary, setManualSalary] = useState('');
-  const [manualBoard, setManualBoard] = useState('LinkedIn');
+  const [manualBoard, setManualBoard] = useState('Official Careers Site');
   const [manualUrl, setManualUrl] = useState('');
   const [manualStatus, setManualStatus] = useState<TrackedJobStatus>('Applied');
   const [submitting, setSubmitting] = useState(false);
@@ -77,18 +76,6 @@ export default function SavedJobsTrackerSection({
     setToast({ type, text });
     setTimeout(() => setToast(null), 4000);
   };
-
-  const boardOptions = useMemo(
-    () =>
-      buildExternalBoardCards({
-        jobTitle: '',
-        location: '',
-        workMode: 'all',
-        experienceLevel: 'all',
-        jobType: 'all',
-      }),
-    []
-  );
 
   const fetchSavedJobs = useCallback(async () => {
     setLoadingSaved(true);
@@ -188,7 +175,7 @@ export default function SavedJobsTrackerSection({
       const safeUrl =
         manualUrl.trim() && /^https?:\/\//i.test(manualUrl.trim())
           ? manualUrl.trim()
-          : boardOptions.find((b) => b.name === manualBoard)?.url || 'https://www.linkedin.com/jobs/';
+          : 'https://example.com';
 
       const res = await fetch('/api/find-jobs/saved', {
         method: 'POST',
@@ -202,7 +189,6 @@ export default function SavedJobsTrackerSection({
           salary: manualSalary.trim() || undefined,
           sourceName: manualBoard,
           sourceUrl: safeUrl,
-          requiresFollowAttribution: manualBoard === 'Remote OK',
           status: manualStatus,
         }),
       });
@@ -307,7 +293,7 @@ export default function SavedJobsTrackerSection({
           <Layers className="w-8 h-8 text-slate-300 mx-auto" />
           <p className="text-sm font-bold text-slate-800">No jobs in this column yet.</p>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Save roles from Global Search or click &ldquo;Track External Job&rdquo; to log applications from LinkedIn, Indeed, Glassdoor, Wellfound, Y Combinator, Remote OK, or Jobcase.
+            Save roles from Global Search or click &ldquo;Track External Job&rdquo; to log applications from company career portals.
           </p>
         </div>
       ) : (
@@ -332,8 +318,12 @@ export default function SavedJobsTrackerSection({
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 font-medium">
-                    <strong className="text-slate-900">{item.company}</strong> • {item.location} •{' '}
-                    <span>Source: {item.sourceName}</span>
+                    <strong className="text-slate-900">{item.company}</strong> • {item.location}
+                    {(item as any).sourceBadge === 'Official Careers Site' && (
+                      <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                        Official Careers Site
+                      </span>
+                    )}
                   </p>
                   <div className="pt-0.5">
                     <JobSalaryDisplay
@@ -459,18 +449,15 @@ export default function SavedJobsTrackerSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Job Board</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Portal Type</label>
                   <select
                     value={manualBoard}
                     onChange={(e) => setManualBoard(e.target.value)}
                     className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs rounded-xl border border-slate-200 bg-white outline-none focus:border-indigo-500"
                   >
-                    {boardOptions.map((b) => (
-                      <option key={b.id} value={b.name}>
-                        {b.name}
-                      </option>
-                    ))}
-                    <option value="Direct Company Site">Direct Company Site</option>
+                    <option value="Official Careers Site">Official Careers Site</option>
+                    <option value="Employer Portal">Employer Portal</option>
+                    <option value="Referral">Direct Referral</option>
                   </select>
                 </div>
 

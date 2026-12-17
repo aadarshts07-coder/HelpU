@@ -29,9 +29,11 @@ export default function ScreenshotModal({ application, isOpen, onClose, onApprov
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-slate-900 text-lg">{application.jobTitle}</h3>
-              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">
-                {application.portal}
-              </span>
+              {(application as any).sourceBadge === 'Official Careers Site' && (
+                <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Official Careers Site
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {application.company} • {application.location} • Match Score: <strong className="text-indigo-600">{application.matchScore}%</strong>

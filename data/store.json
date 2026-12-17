@@ -1940,6 +1940,66 @@
       "id": "de720743-ccc1-41c5-90ab-0e775993ad99",
       "createdAt": "2026-12-15T10:35:15.013Z",
       "updatedAt": "2026-12-15T10:35:29.989Z"
+    },
+    {
+      "email": "qa_41670170@example.com",
+      "username": "qa_41670170",
+      "name": "QA Tester",
+      "avatarUrl": null,
+      "googleId": null,
+      "authProvider": "password",
+      "onboardingCompleted": false,
+      "status": "ACTIVE",
+      "emailVerified": null,
+      "passwordHash": "scrypt$16384$8$1$084e4b8be1bdb4d027853611429d82fe$07ce6dffcb8727acdd17a126f89920624655d3baee634eed665f0b1675237057d44fadfe20e20798bd23793333b61a9d3a05b15e52bd3c77bbc5d51a6d5ef8f5",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "verificationLockedUntil": null,
+      "twoFactorEnabled": false,
+      "lastLoginAt": "2026-12-16T17:21:12.094Z",
+      "id": "0f65f813-bce0-401c-990d-c3c05ade4680",
+      "createdAt": "2026-12-16T17:21:12.094Z",
+      "updatedAt": "2026-12-16T17:21:12.094Z"
+    },
+    {
+      "email": "qa_41764691@example.com",
+      "username": "qa_41764691",
+      "name": "QA Tester",
+      "avatarUrl": null,
+      "googleId": null,
+      "authProvider": "password",
+      "onboardingCompleted": false,
+      "status": "ACTIVE",
+      "emailVerified": null,
+      "passwordHash": "scrypt$16384$8$1$be45f555e3ad5e2daba8dbce08fb52ca$ce19821a28080ecbffcb305a4f80913b88eb596b8f9079f6c919c3ff95c3629f2f5fbdee72bf1bfd05ea127bc83956513e111c22ab98a62182667a689d7186f4",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "verificationLockedUntil": null,
+      "twoFactorEnabled": false,
+      "lastLoginAt": "2026-12-16T17:22:46.280Z",
+      "id": "4b2c5cd1-1c67-4ae5-b824-76403f91eb48",
+      "createdAt": "2026-12-16T17:22:46.281Z",
+      "updatedAt": "2026-12-16T17:22:46.281Z"
+    },
+    {
+      "email": "qa_42069626@example.com",
+      "username": "qa_42069626",
+      "name": "QA Tester",
+      "avatarUrl": null,
+      "googleId": null,
+      "authProvider": "password",
+      "onboardingCompleted": false,
+      "status": "ACTIVE",
+      "emailVerified": null,
+      "passwordHash": "scrypt$16384$8$1$7cf70294f8d8a7b60f2ca7cbdacb246f$7a0fcbea897cfac8a3b29d3b8d791848b28c065ee204892e90200d9c99c91278a215155cc107555ea65b99be228ccc3093a744ab331fa39880b20ff8408f1707",
+      "failedLoginAttempts": 0,
+      "lockedUntil": null,
+      "verificationLockedUntil": null,
+      "twoFactorEnabled": false,
+      "lastLoginAt": "2026-12-16T17:27:51.620Z",
+      "id": "87d8a4ea-c07f-4b67-b279-be450f1a71ac",
+      "createdAt": "2026-12-16T17:27:51.620Z",
+      "updatedAt": "2026-12-16T17:27:51.620Z"
     }
   ],
   "verificationTokens": [
@@ -3410,6 +3470,45 @@
       },
       "id": "aud_1797331069460_dlcaz",
       "createdAt": "2026-12-15T10:37:49.460Z"
+    },
+    {
+      "userId": "0f65f813-bce0-401c-990d-c3c05ade4680",
+      "email": "qa_41670170@example.com",
+      "event": "SIGNUP",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "metadata": {
+        "username": "qa_41670170",
+        "method": "password"
+      },
+      "id": "aud_1797441672113_9l0qo",
+      "createdAt": "2026-12-16T17:21:12.113Z"
+    },
+    {
+      "userId": "4b2c5cd1-1c67-4ae5-b824-76403f91eb48",
+      "email": "qa_41764691@example.com",
+      "event": "SIGNUP",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "metadata": {
+        "username": "qa_41764691",
+        "method": "password"
+      },
+      "id": "aud_1797441766303_1nzzx",
+      "createdAt": "2026-12-16T17:22:46.304Z"
+    },
+    {
+      "userId": "87d8a4ea-c07f-4b67-b279-be450f1a71ac",
+      "email": "qa_42069626@example.com",
+      "event": "SIGNUP",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "metadata": {
+        "username": "qa_42069626",
+        "method": "password"
+      },
+      "id": "aud_1797442071637_0vfnr",
+      "createdAt": "2026-12-16T17:27:51.637Z"
     }
   ],
   "goalAnalyses": [
@@ -16785,6 +16884,87 @@
       "workPreference": "remote",
       "workAuthorization": "",
       "updatedAt": "2026-12-15T10:35:15.014Z"
+    },
+    "0f65f813-bce0-401c-990d-c3c05ade4680": {
+      "id": "0f65f813-bce0-401c-990d-c3c05ade4680",
+      "name": "QA Tester",
+      "email": "qa_41670170@example.com",
+      "phone": "",
+      "location": "",
+      "linkedInUrl": "",
+      "githubUrl": "",
+      "portfolioUrl": "",
+      "summary": "",
+      "education": [],
+      "experience": [],
+      "skills": [],
+      "projects": [],
+      "certifications": [],
+      "languages": [],
+      "targetJobTitles": [],
+      "preferredLocations": [],
+      "salaryRange": {
+        "min": 0,
+        "max": 0,
+        "currency": "USD"
+      },
+      "workPreference": "remote",
+      "workAuthorization": "",
+      "updatedAt": "2026-12-16T17:21:12.095Z"
+    },
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": {
+      "id": "4b2c5cd1-1c67-4ae5-b824-76403f91eb48",
+      "name": "QA Tester",
+      "email": "qa_41764691@example.com",
+      "phone": "",
+      "location": "",
+      "linkedInUrl": "",
+      "githubUrl": "",
+      "portfolioUrl": "",
+      "summary": "",
+      "education": [],
+      "experience": [],
+      "skills": [],
+      "projects": [],
+      "certifications": [],
+      "languages": [],
+      "targetJobTitles": [],
+      "preferredLocations": [],
+      "salaryRange": {
+        "min": 0,
+        "max": 0,
+        "currency": "USD"
+      },
+      "workPreference": "remote",
+      "workAuthorization": "",
+      "updatedAt": "2026-12-16T17:22:46.281Z"
+    },
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": {
+      "id": "87d8a4ea-c07f-4b67-b279-be450f1a71ac",
+      "name": "QA Tester",
+      "email": "qa_42069626@example.com",
+      "phone": "",
+      "location": "",
+      "linkedInUrl": "",
+      "githubUrl": "",
+      "portfolioUrl": "",
+      "summary": "",
+      "education": [],
+      "experience": [],
+      "skills": [],
+      "projects": [],
+      "certifications": [],
+      "languages": [],
+      "targetJobTitles": [],
+      "preferredLocations": [],
+      "salaryRange": {
+        "min": 0,
+        "max": 0,
+        "currency": "USD"
+      },
+      "workPreference": "remote",
+      "workAuthorization": "",
+      "updatedAt": "2026-12-16T17:27:51.621Z"
     }
   },
   "settingsByUser": {
@@ -17625,6 +17805,45 @@
       "consentTimestamp": "2026-12-15T10:35:15.014Z",
       "emailNotifications": true,
       "notificationEmail": "aadarshts@gmail.com",
+      "portalCredentials": {}
+    },
+    "0f65f813-bce0-401c-990d-c3c05ade4680": {
+      "dailyApplicationLimit": 20,
+      "jobMatchThreshold": 70,
+      "reviewMode": "ask_before_submitting",
+      "isPaused": false,
+      "blacklistedCompanies": [],
+      "blacklistedKeywords": [],
+      "consentGiven": true,
+      "consentTimestamp": "2026-12-16T17:21:12.095Z",
+      "emailNotifications": true,
+      "notificationEmail": "qa_41670170@example.com",
+      "portalCredentials": {}
+    },
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": {
+      "dailyApplicationLimit": 20,
+      "jobMatchThreshold": 70,
+      "reviewMode": "ask_before_submitting",
+      "isPaused": false,
+      "blacklistedCompanies": [],
+      "blacklistedKeywords": [],
+      "consentGiven": true,
+      "consentTimestamp": "2026-12-16T17:22:46.281Z",
+      "emailNotifications": true,
+      "notificationEmail": "qa_41764691@example.com",
+      "portalCredentials": {}
+    },
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": {
+      "dailyApplicationLimit": 20,
+      "jobMatchThreshold": 70,
+      "reviewMode": "ask_before_submitting",
+      "isPaused": false,
+      "blacklistedCompanies": [],
+      "blacklistedKeywords": [],
+      "consentGiven": true,
+      "consentTimestamp": "2026-12-16T17:27:51.621Z",
+      "emailNotifications": true,
+      "notificationEmail": "qa_42069626@example.com",
       "portalCredentials": {}
     }
   },
@@ -27282,7 +27501,10 @@
         "updatedAt": "2026-12-15T10:30:49.982Z"
       }
     ],
-    "de720743-ccc1-41c5-90ab-0e775993ad99": []
+    "de720743-ccc1-41c5-90ab-0e775993ad99": [],
+    "0f65f813-bce0-401c-990d-c3c05ade4680": [],
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": [],
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": []
   },
   "notificationsByUser": {
     "usr_demo_101": [
@@ -31383,7 +31605,10 @@
         "read": false
       }
     ],
-    "de720743-ccc1-41c5-90ab-0e775993ad99": []
+    "de720743-ccc1-41c5-90ab-0e775993ad99": [],
+    "0f65f813-bce0-401c-990d-c3c05ade4680": [],
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": [],
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": []
   },
   "resumeVersionsByUser": {
     "usr_demo_101": [
@@ -34634,7 +34859,10 @@
     "c120e9f6-76a9-4a06-82ed-ab166aa67805": [],
     "2be33fc2-c989-46ff-a6d9-7f8a1d8ead7f": [],
     "d9e2a595-731b-457b-a6a3-87d86bf21445": [],
-    "de720743-ccc1-41c5-90ab-0e775993ad99": []
+    "de720743-ccc1-41c5-90ab-0e775993ad99": [],
+    "0f65f813-bce0-401c-990d-c3c05ade4680": [],
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": [],
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": []
   },
   "pipelineStatusByUser": {
     "usr_demo_101": {
@@ -35309,6 +35537,39 @@
       "error": null
     },
     "de720743-ccc1-41c5-90ab-0e775993ad99": {
+      "isRunning": false,
+      "currentStep": "idle",
+      "stepProgress": 0,
+      "message": "Pipeline ready. Saving profile will trigger resume generation, job search, and auto-apply.",
+      "lastRunAt": null,
+      "resumeVersionLabel": null,
+      "jobsFoundCount": 0,
+      "jobsAppliedCount": 0,
+      "error": null
+    },
+    "0f65f813-bce0-401c-990d-c3c05ade4680": {
+      "isRunning": false,
+      "currentStep": "idle",
+      "stepProgress": 0,
+      "message": "Pipeline ready. Saving profile will trigger resume generation, job search, and auto-apply.",
+      "lastRunAt": null,
+      "resumeVersionLabel": null,
+      "jobsFoundCount": 0,
+      "jobsAppliedCount": 0,
+      "error": null
+    },
+    "4b2c5cd1-1c67-4ae5-b824-76403f91eb48": {
+      "isRunning": false,
+      "currentStep": "idle",
+      "stepProgress": 0,
+      "message": "Pipeline ready. Saving profile will trigger resume generation, job search, and auto-apply.",
+      "lastRunAt": null,
+      "resumeVersionLabel": null,
+      "jobsFoundCount": 0,
+      "jobsAppliedCount": 0,
+      "error": null
+    },
+    "87d8a4ea-c07f-4b67-b279-be450f1a71ac": {
       "isRunning": false,
       "currentStep": "idle",
       "stepProgress": 0,
@@ -36183,13 +36444,46 @@
     {
       "id": "ee152713-0f41-43c1-b872-1a705c6afe55",
       "userId": "2ddc5e85-edbb-4e90-adb0-23965a77a537",
-      "refreshTokenHash": "205f857379156571d96b6e4c123ba30aa0a44383e5345b25c3e948c46636fc58",
+      "refreshTokenHash": "cbd38bda341b38c53fef0edd6577789af4d5ce930228b9f905cebc61730d4666",
       "ipAddress": "127.0.0.1",
       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-      "expiresAt": "2026-12-22T10:47:49.721Z",
+      "expiresAt": "2026-12-23T17:39:19.229Z",
       "revokedAt": null,
-      "lastUsedAt": "2026-12-15T10:47:49.746Z",
+      "lastUsedAt": "2026-12-16T17:39:19.250Z",
       "createdAt": "2026-12-15T10:37:49.490Z"
+    },
+    {
+      "id": "2b82edd2-b432-4f91-91c5-9b23c16a6880",
+      "userId": "0f65f813-bce0-401c-990d-c3c05ade4680",
+      "refreshTokenHash": "046366b7d0454b3559d23fecf72ced50166a08fac186530e142dddb5f8797709",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "expiresAt": "2027-01-15T17:21:12.131Z",
+      "revokedAt": null,
+      "lastUsedAt": "2026-12-16T17:21:12.161Z",
+      "createdAt": "2026-12-16T17:21:12.131Z"
+    },
+    {
+      "id": "22d225bc-5a93-411c-979a-694668b8c085",
+      "userId": "4b2c5cd1-1c67-4ae5-b824-76403f91eb48",
+      "refreshTokenHash": "137209dcf2d6505c37b08f72aa5a4ea60ec69fda9fb64abc1bb34407068f9c60",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "expiresAt": "2027-01-15T17:22:46.324Z",
+      "revokedAt": null,
+      "lastUsedAt": "2026-12-16T17:22:46.348Z",
+      "createdAt": "2026-12-16T17:22:46.325Z"
+    },
+    {
+      "id": "496b6745-4f3d-4cca-a4c6-d26b583d41f3",
+      "userId": "87d8a4ea-c07f-4b67-b279-be450f1a71ac",
+      "refreshTokenHash": "ed6610d068014fd2354874717e388940f4d5970b3c40a006f9bdc74bb12c7049",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "expiresAt": "2027-01-15T17:27:51.657Z",
+      "revokedAt": null,
+      "lastUsedAt": "2026-12-16T17:27:51.690Z",
+      "createdAt": "2026-12-16T17:27:51.657Z"
     }
   ]
 }

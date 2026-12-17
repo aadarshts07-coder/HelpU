@@ -4,6 +4,7 @@ import { requireAuthOr401 } from '@/lib/authServer';
 import { getDailyExchangeRates } from '@/lib/exchangeRates';
 import { convertSalaryToInr } from '@/lib/currency';
 import { getSavedJobsForUser } from '@/lib/userToolsStore';
+import { sanitizeApplicationForPublic } from '@/lib/careers/sanitizer';
 import type { ApplicationRecord, ApplicationStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -169,7 +170,11 @@ export async function GET(req: Request) {
     }
 
     if (portalFilter && portalFilter !== 'ALL') {
-      applications = applications.filter((a) => a.portal.toLowerCase() === portalFilter.toLowerCase());
+      applications = applications.filter(
+        (a) =>
+          (a.company || '').toLowerCase() === portalFilter.toLowerCase() ||
+          (a.portal || '').toLowerCase() === portalFilter.toLowerCase()
+      );
     }
 
     if (query) {
@@ -230,13 +235,20 @@ export async function GET(req: Request) {
       averageMatchScore: avgScore,
     };
 
-    const enrichedApps = applications.map((a) => ({
-      ...a,
-      salaryInr: convertSalaryToInr({ raw: a.salary }, rates),
-    }));
+    const enrichedApps = applications.map((a) =>
+      sanitizeApplicationForPublic({
+        ...a,
+        salaryInr: convertSalaryToInr({ raw: a.salary }, rates),
+      })
+    );
+
+    const companies = Array.from(
+      new Set(allUnified.map((a) => (a.company || '').trim()).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
 
     return NextResponse.json({
       applications: enrichedApps,
+      companies,
       metrics: unifiedMetrics,
       settings: {
         isPaused: settings.isPaused,
@@ -244,7 +256,7 @@ export async function GET(req: Request) {
         jobMatchThreshold: settings.jobMatchThreshold,
       },
       total: enrichedApps.length,
-      exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback, source: rates.source } : null,
+      exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback } : null,
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

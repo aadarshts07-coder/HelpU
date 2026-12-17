@@ -7,71 +7,42 @@ export const BRAND = {
   displayName: 'HELP U',
   fullBrand: 'HELP U – helpu.ai',
   tagline: 'AI Auto Apply',
-  portalName: 'helpu.ai (Live Global ATS Index)',
+  portalName: 'helpu.ai Global Careers Index',
   jobsLabel: 'helpu.ai Jobs',
-  atsLabel: 'helpu.ai ATS',
+  atsLabel: 'Official Careers Site',
   liveDataLabel: 'helpu.ai live job data',
-  searchPlaceholder: 'Search jobs & internships (helpu.ai, Cisco, Red Hat, Bosch)…',
-  mobilePlaceholder: 'Search jobs & internships (helpu.ai)…',
+  searchPlaceholder: 'Search jobs & internships (Cisco, Red Hat, Bosch, Pricol)…',
+  mobilePlaceholder: 'Search jobs & internships…',
   dropdownHeader: 'helpu.ai live job data',
   liveSuggestionsLabel: 'helpu.ai Live Suggestions',
   livePostingsLabel: 'Live Postings on helpu.ai',
-  dropdownFooter: 'Live indexing: helpu.ai + Cisco, Red Hat, Bosch',
+  dropdownFooter: 'Direct employer career portals + global opportunities',
   poweredBy: 'helpu.ai',
 } as const;
 
 /**
- * Display name mapper for portal source IDs.
- * Preserves internal identifiers (e.g. 'freehire', 'cisco', 'redhat') while
- * providing clean branded labels for the UI without requiring database migrations.
+ * Neutralizes internal portal source identifiers so third-party platform and
+ * ATS names are never exposed in user-facing text.
  */
 export function getPortalSourceLabel(sourceId: string): string {
   const norm = (sourceId || '').toLowerCase().trim();
   switch (norm) {
-    case 'freehire':
-      return BRAND.atsLabel;
     case 'cisco':
-      return 'Cisco Careers';
+    case 'cisco-widgets':
     case 'redhat':
-      return 'Red Hat Careers';
     case 'bosch':
-      return 'Bosch Careers';
+    case 'bosch-smartrecruiters':
     case 'pricol':
-      return 'Pricol Careers';
-    case 'linkedin':
-      return 'LinkedIn';
-    case 'indeed':
-      return 'Indeed';
-    case 'glassdoor':
-      return 'Glassdoor';
-    case 'wellfound':
-      return 'Wellfound';
-    case 'y combinator':
-    case 'yc':
-      return 'Y Combinator';
-    case 'remote ok':
-    case 'remoteok':
-      return 'Remote OK';
-    case 'jobcase':
-      return 'Jobcase';
-    case 'remotive':
-      return 'Remotive';
-    case 'arbeitnow':
-      return 'Arbeitnow';
-    case 'the muse':
-    case 'themuse':
-      return 'The Muse';
-    case 'smartrecruiters':
-      return 'SmartRecruiters';
-    case 'adzuna':
-      return 'Adzuna';
-    case 'naukri':
-      return 'Naukri';
+    case 'pricol-wp':
+    case 'workday':
     case 'greenhouse':
-      return 'Greenhouse';
     case 'lever':
-      return 'Lever';
+    case 'generic-portal':
+    case 'company-portal':
+    case 'direct career page':
+    case 'official careers site':
+      return 'Official Careers Site';
     default:
-      return sourceId || BRAND.name;
+      return '';
   }
 }

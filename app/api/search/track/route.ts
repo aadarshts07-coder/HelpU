@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { ApplicationRecord } from '@/lib/types';
 import { requireAuthOr401 } from '@/lib/authServer';
+import { isDirectCompanyPortal, scrubPlatformMentionsFromText } from '@/lib/careers/sanitizer';
 
 export async function POST(req: Request) {
   try {
@@ -16,18 +17,22 @@ export async function POST(req: Request) {
     }
 
     if (action === 'add_to_tracker') {
+      const directPortal =
+        Boolean(job.isOfficialCareersSite) || isDirectCompanyPortal(job.source);
+      const safeTitle = scrubPlatformMentionsFromText(job.title);
+      const safeCompany = scrubPlatformMentionsFromText(job.company);
       const newApp: ApplicationRecord = {
         id: `app_trk_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         jobId: job.id,
-        jobTitle: job.title,
-        company: job.company,
+        jobTitle: safeTitle,
+        company: safeCompany,
         location: job.location || 'Remote',
-        portal: job.source || 'Direct Career Page',
-        applyUrl: job.url || '#',
+        portal: directPortal ? 'Official Careers Site' : 'Employer Link',
+        applyUrl: job.applyUrl || job.url || '#',
         salary: job.salary_or_stipend || undefined,
         matchScore: 85, // Neutral baseline indicator
         status: 'Pending review',
-        statusReason: 'Manually added to Tracker from General Job Search.',
+        statusReason: 'Manually added to Application Tracker.',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         screenshots: [],
@@ -38,12 +43,15 @@ export async function POST(req: Request) {
       // Also create an in-app notification
       await db.addNotification(auth.user.id, {
         title: 'Job Added to Tracker',
-        message: `${job.title} at ${job.company} added to your Application Tracker for review.`,
+        message: `${safeTitle} at ${safeCompany} added to your Application Tracker for review.`,
         type: 'info',
         actionUrl: '/tracker',
       });
 
-      return NextResponse.json({ success: true, application: newApp });
+      return NextResponse.json({
+        success: true,
+        application: { ...newApp, portal: undefined },
+      });
     }
 
     return NextResponse.json({ success: true });

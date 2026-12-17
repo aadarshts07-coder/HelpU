@@ -11,6 +11,10 @@ import {
   saveJobForUser,
   updateSavedJobForUser,
 } from '@/lib/userToolsStore';
+import {
+  isDirectCompanyPortal,
+  sanitizeApplicationForPublic,
+} from '@/lib/careers/sanitizer';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,8 +38,15 @@ const SaveJobSchema = z.object({
   jobType: z.string().trim().max(40).default('fulltime'),
   salary: z.string().trim().max(120).optional(),
   salaryCurrency: z.string().trim().max(12).optional(),
-  sourceName: z.string().trim().min(1).max(80),
-  sourceUrl: z.string().url(),
+  sourceName: z.string().trim().max(80).optional().default('Employer Portal'),
+  sourceUrl: z
+    .string()
+    .trim()
+    .min(1)
+    .refine(
+      (val) => /^https?:\/\//i.test(val) || val.startsWith('/api/jobs/redirect'),
+      'Invalid job application URL.'
+    ),
   requiresFollowAttribution: z.boolean().optional(),
   status: StatusEnum.default('Saved'),
   notes: z.string().max(1000).optional(),
@@ -52,11 +63,16 @@ export async function GET(req: Request) {
   if (errorResponse) return errorResponse;
 
   const rates = await getDailyExchangeRates();
-  const jobs = getSavedJobsForUser(auth.user.id).map((j) => ({
-    ...j,
-    salaryInr: convertSalaryToInr({ raw: j.salary, currency: j.salaryCurrency }, rates),
-  }));
-  return NextResponse.json({ jobs, exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback, source: rates.source } : null });
+  const jobs = getSavedJobsForUser(auth.user.id).map((j) =>
+    sanitizeApplicationForPublic({
+      ...j,
+      salaryInr: convertSalaryToInr({ raw: j.salary, currency: j.salaryCurrency }, rates),
+    })
+  );
+  return NextResponse.json({
+    jobs,
+    exchangeRateMeta: rates ? { rateDate: rates.rateDate, isFallback: rates.isFallback } : null,
+  });
 }
 
 export async function POST(req: Request) {
@@ -73,11 +89,18 @@ export async function POST(req: Request) {
   }
 
   const rates = await getDailyExchangeRates();
-  const saved = saveJobForUser(auth.user.id, parsed.data);
-  const job = {
+  const safePayload = {
+    ...parsed.data,
+    sourceName: isDirectCompanyPortal(parsed.data.sourceName)
+      ? 'Official Careers Site'
+      : 'Employer Portal',
+    requiresFollowAttribution: false,
+  };
+  const saved = saveJobForUser(auth.user.id, safePayload);
+  const job = sanitizeApplicationForPublic({
     ...saved,
     salaryInr: convertSalaryToInr({ raw: saved.salary, currency: saved.salaryCurrency }, rates),
-  };
+  });
   return NextResponse.json({ job }, { status: 201 });
 }
 

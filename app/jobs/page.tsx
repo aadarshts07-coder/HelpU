@@ -56,7 +56,7 @@ export default function JobsPage() {
   const [matches, setMatches] = useState<ReviewableJobMatch[]>([]);
   const [broaderSuggestions, setBroaderSuggestions] = useState<BroaderSearchSuggestion[]>([]);
   const [exchangeRateMeta, setExchangeRateMeta] = useState<{ rateDate?: string | null; isFallback?: boolean } | null>(null);
-  const [sourceWarnings, setSourceWarnings] = useState<string[]>([]);
+  const [companyOptions, setCompanyOptions] = useState<string[]>([]);
 
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [dailyApplicationsCount, setDailyApplicationsCount] = useState(0);
@@ -72,7 +72,7 @@ export default function JobsPage() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterSource, setFilterSource] = useState('ALL');
+  const [filterCompany, setFilterCompany] = useState('ALL');
   const [filterWorkMode, setFilterWorkMode] = useState('all');
   const [filterMinScore, setFilterMinScore] = useState(0);
   const [hideBlocked, setHideBlocked] = useState(false);
@@ -109,7 +109,7 @@ export default function JobsPage() {
       setMatches(Array.isArray(data.matches) ? data.matches : []);
       setBroaderSuggestions(Array.isArray(data.broaderSuggestions) ? data.broaderSuggestions : []);
       if (data.exchangeRateMeta) setExchangeRateMeta(data.exchangeRateMeta);
-      setSourceWarnings(Array.isArray(data.sourceWarnings) ? data.sourceWarnings : []);
+      setCompanyOptions(Array.isArray(data.companies) ? data.companies : []);
       setSelectedJobIds(new Set());
     } catch (e: any) {
       showBanner(e?.message || 'Network error searching live job sources.', 'error');
@@ -316,9 +316,8 @@ export default function JobsPage() {
           jobType: entry.job.job_type || 'fulltime',
           salary: entry.job.salary_or_stipend,
           salaryCurrency: entry.job.salary_currency,
-          sourceName: entry.job.source,
-          sourceUrl: entry.job.url,
-          requiresFollowAttribution: entry.job.requires_follow_attribution,
+          sourceName: (entry.job as any).isOfficialCareersSite ? 'Official Careers Site' : 'Employer Portal',
+          sourceUrl: (entry.job as any).applyUrl || entry.job.url,
           status: 'Saved',
           notes: `Saved using resume "${selectedVersion?.label || 'Active Profile'}" (${entry.matchScore}% match)`,
         }),
@@ -345,20 +344,20 @@ export default function JobsPage() {
     showBanner(`Saved ${count} selected job(s) to Application Tracker.`, 'success');
   };
 
-  const availableSources = useMemo(() => {
-    const set = new Set<string>();
+  const availableCompanies = useMemo(() => {
+    const set = new Set<string>(companyOptions);
     for (const m of matches) {
-      if (m.job.source) set.add(m.job.source);
+      if (m.job.company) set.add(m.job.company);
     }
-    return ['ALL', ...Array.from(set)];
-  }, [matches]);
+    return ['ALL', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
+  }, [matches, companyOptions]);
 
   const filteredMatches = useMemo(() => {
     return matches.filter((entry) => {
       const ctKey = normalizeCompanyTitle(entry.job.company, entry.job.title);
       const isApplied = appliedKeys.has(entry.job.id) || appliedKeys.has(ctKey);
 
-      if (filterSource !== 'ALL' && entry.job.source !== filterSource) return false;
+      if (filterCompany !== 'ALL' && entry.job.company !== filterCompany) return false;
       if (filterWorkMode !== 'all' && entry.job.work_mode !== filterWorkMode) return false;
       if (entry.matchScore < filterMinScore) return false;
       if (hideBlocked && entry.isBlacklisted) return false;
@@ -370,7 +369,7 @@ export default function JobsPage() {
       }
       return true;
     });
-  }, [matches, filterSource, filterWorkMode, filterMinScore, hideBlocked, hideApplied, searchQuery, appliedKeys]);
+  }, [matches, filterCompany, filterWorkMode, filterMinScore, hideBlocked, hideApplied, searchQuery, appliedKeys]);
 
   const toggleSelectJob = (jobId: string) => {
     setSelectedJobIds((prev) => {
@@ -602,14 +601,14 @@ export default function JobsPage() {
 
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 <select
-                  aria-label="Filter by source"
-                  value={filterSource}
-                  onChange={(e) => setFilterSource(e.target.value)}
+                  aria-label="Filter by company"
+                  value={filterCompany}
+                  onChange={(e) => setFilterCompany(e.target.value)}
                   className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none"
                 >
-                  {availableSources.map((src) => (
-                    <option key={src} value={src}>
-                      {src === 'ALL' ? 'All Live Sources' : src}
+                  {availableCompanies.map((comp) => (
+                    <option key={comp} value={comp}>
+                      {comp === 'ALL' ? 'All Companies' : comp}
                     </option>
                   ))}
                 </select>
@@ -685,17 +684,11 @@ export default function JobsPage() {
             </div>
           </div>
 
-          {sourceWarnings.length > 0 && (
-            <p className="text-[11px] text-slate-500">
-              Note: Some optional feeds timed out or were unconfigured ({sourceWarnings.join(', ')}). Showing available verified sources.
-            </p>
-          )}
-
           {/* Job List */}
           {loadingInitial || searching ? (
             <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
               <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-indigo-600"></div>
-              <p className="text-xs font-semibold">Searching permitted sources & scoring against your resume…</p>
+              <p className="text-xs font-semibold">Searching open opportunities &amp; scoring against your resume…</p>
             </div>
           ) : filteredMatches.length === 0 ? (
             <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center space-y-4">
@@ -774,18 +767,16 @@ export default function JobsPage() {
                             {entry.matchScore}% Match
                           </span>
 
-                          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                            {entry.job.source}
-                          </span>
-
-                          {entry.supportsDirectSubmit ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <ShieldCheck className="w-3 h-3" />
-                              Official Auto-Submit
+                          {(entry.job as any).isOfficialCareersSite && (
+                            <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Official Careers Site
                             </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                              Apply on Site
+                          )}
+
+                          {entry.supportsDirectSubmit && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              <ShieldCheck className="w-3 h-3" />
+                              Direct Submit
                             </span>
                           )}
 

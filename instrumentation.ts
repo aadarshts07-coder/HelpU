@@ -17,5 +17,8 @@ export async function register() {
 
     const { logAuthEnvStartupCheck } = await import('./lib/env');
     logAuthEnvStartupCheck();
+
+    const { prewarmCareerPortalCache } = await import('./lib/careers/aggregator');
+    prewarmCareerPortalCache();
   }
 }

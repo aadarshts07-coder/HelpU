@@ -1,13 +1,24 @@
 import { NextResponse } from 'next/server';
-import { fetchFromRegisteredPortals, PORTAL_REGISTRY } from '@/lib/portals/registry';
 import { extractCountryCodeFromLocation } from '@/lib/countries';
 import { normalizeLocation, calculateDistanceKm } from '@/lib/locations';
 import { resolveCanonicalLocation } from '@/lib/pipeline/geocoder';
-import { aggregateJobsFromAllSources } from '@/lib/pipeline/aggregator';
 import { getEmployerDirectJobs } from '@/app/api/jobs/direct/route';
 import { loadAllJobsFromStore } from '@/lib/pipeline/store';
 import { getDailyExchangeRates } from '@/lib/exchangeRates';
 import { convertSalaryToInr, NormalizedSalaryInfo } from '@/lib/currency';
+import {
+  deduplicateCareerJobs,
+  getEmployerFacets,
+  getUnifiedCareersCached,
+} from '@/lib/careers/aggregator';
+import {
+  buildOpaqueJobId,
+  canonicalizeEmployerUrl,
+  extractSkillsFromDescription,
+  isDirectCompanyPortal,
+  toPublic,
+} from '@/lib/careers/sanitizer';
+import type { CareerJob } from '@/lib/careers/types';
 
 export interface NormalizedJob {
   id: string;
@@ -30,29 +41,11 @@ export interface NormalizedJob {
   salary_period?: string;
   salary_inr?: NormalizedSalaryInfo;
   posted_at: string;
-  source:
-    | 'freehire'
-    | 'FreeHire'
-    | 'Cisco'
-    | 'Red Hat'
-    | 'Bosch'
-    | 'Pricol'
-    | 'LinkedIn'
-    | 'Indeed'
-    | 'Glassdoor'
-    | 'Wellfound'
-    | 'Y Combinator'
-    | 'Remote OK'
-    | 'Jobcase'
-    | 'Remotive'
-    | 'Arbeitnow'
-    | 'The Muse'
-    | 'SmartRecruiters'
-    | 'Adzuna'
-    | 'Naukri'
-    | 'Greenhouse'
-    | 'Lever'
-    | 'Direct Career Page';
+  source?: string;
+  isOfficialCareersSite?: boolean;
+  sourceBadge?: 'Official Careers Site' | null;
+  applyUrl?: string;
+  skills?: string[];
   url: string;
   requires_follow_attribution?: boolean;
   tags?: string[];
@@ -98,7 +91,7 @@ export async function GET(req: Request) {
     const mode = (searchParams.get('mode') || 'all').toLowerCase();
     const level = (searchParams.get('level') || 'all').toLowerCase();
     const posted = (searchParams.get('posted') || 'all').toLowerCase();
-    const source = (searchParams.get('source') || 'all').toLowerCase().trim();
+    const companyFilter = (searchParams.get('company') || 'all').trim();
     const paid = (searchParams.get('paid') || 'all').toLowerCase();
     const duration = (searchParams.get('duration') || '').toLowerCase();
     const minSalaryLpaRaw = searchParams.get('min_salary_lpa');
@@ -122,7 +115,7 @@ export async function GET(req: Request) {
       mode,
       level,
       posted,
-      source,
+      companyFilter,
       paid,
       duration,
       minSalaryLpa,
@@ -136,80 +129,78 @@ export async function GET(req: Request) {
       return NextResponse.json(cached.data);
     }
 
-    let allResults: NormalizedJob[] = [];
-    let portalErrors: Record<string, string> = {};
-    let aggregatorStats: Record<string, number> = {};
+    // Serve unified direct-company + aggregated platform pool from pre-warmed 30m cache (< 1s)
+    const [{ jobs: unifiedCareerJobs }, fxRates] = await Promise.all([
+      getUnifiedCareersCached(),
+      getDailyExchangeRates(),
+    ]);
 
-    // 1. Fetch from Portal Registry or Multi-Source Live Aggregator
-    if (PORTAL_REGISTRY[source]) {
-      const { jobs, errors } = await fetchFromRegisteredPortals(source, {
-        query: q,
-        location,
-        countries,
-        workMode: mode,
-        experienceLevel: level,
-        datePosted: posted,
-        type: type as any,
-        page,
-        limit,
-      });
-      allResults = jobs;
-      portalErrors = errors;
-    } else {
-      // "All Portals": Fetch in parallel from official company portals + live public feeds (zero fake data)
-      const [portalRes, aggRes] = await Promise.all([
-        fetchFromRegisteredPortals('all', {
-          query: q,
-          location,
-          countries,
-          workMode: mode,
-          experienceLevel: level,
-          datePosted: posted,
-          type: type as any,
-          page,
-          limit,
-        }),
-        aggregateJobsFromAllSources({
-          query: q,
-          country: countries[0] || (location.length === 2 ? location : undefined),
-          state: states[0],
-          city: cities[0] || (location.length > 2 ? location : undefined),
-          workMode: mode as any,
-          limit: 60,
-          page,
-        }),
-      ]);
+    const toCareer = (job: NormalizedJob): CareerJob => {
+      const direct = isDirectCompanyPortal(job.source);
+      const rawUrl = job.applyUrl || job.url || '';
+      const canonical = canonicalizeEmployerUrl(rawUrl, job.company, job.title);
+      const skills = extractSkillsFromDescription(
+        job.description,
+        job.title,
+        Array.isArray(job.requirements) ? job.requirements : []
+      );
+      return {
+        id: buildOpaqueJobId(job.company, job.title, job.location, job.id),
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        country: job.country,
+        state: job.state,
+        city: job.city,
+        latitude: job.latitude,
+        longitude: job.longitude,
+        distance_km: job.distance_km,
+        workMode: job.work_mode,
+        work_mode: job.work_mode,
+        type: job.type,
+        job_type: job.type,
+        description: job.description,
+        skills,
+        requirements: job.requirements?.length ? job.requirements : skills.slice(0, 6),
+        tags: job.tags,
+        postedAt: job.posted_at,
+        posted_at: job.posted_at,
+        applyUrl: canonical || rawUrl,
+        url: canonical || rawUrl,
+        isOfficialCareersSite: direct,
+        officialCareersBadge: direct ? 'Official Careers Site' : null,
+        experience_level: job.experience_level,
+        salary_or_stipend: job.salary_or_stipend || 'Not disclosed',
+        salary_currency: job.salary_currency,
+        salary_min: job.salary_min,
+        salary_max: job.salary_max,
+        salary_period: job.salary_period,
+        salary_inr: job.salary_inr,
+        is_paid: job.is_paid,
+        duration: job.duration,
+        _source: job.source || 'aggregator',
+        _internalMeta: {
+          originKind: direct ? 'company_portal' : 'job_platform',
+          rawApplyUrl: rawUrl,
+          canonicalEmployerUrl: canonical || undefined,
+        },
+      };
+    };
 
-      portalErrors = { ...portalRes.errors, ...aggRes.sourceErrors };
-      aggregatorStats = aggRes.sourceStats;
+    const dedupedRaw = deduplicateCareerJobs([
+      ...unifiedCareerJobs,
+      ...getEmployerDirectJobs().map(toCareer),
+      ...loadAllJobsFromStore().map(toCareer),
+    ]);
 
-      // Employer direct postings & real ingested pipeline jobs
-      const employerDirectJobs = getEmployerDirectJobs();
-      const storedPipelineJobs = loadAllJobsFromStore();
-
-      allResults = [
-        ...aggRes.jobs,
-        ...portalRes.jobs,
-        ...employerDirectJobs,
-        ...storedPipelineJobs,
-      ];
-    }
-
-    const fxRates = await getDailyExchangeRates();
-
-    // 2. Location Normalization, Salary Conversion & Deduplication
-    const seen = new Set<string>();
-    const deduplicatedAndEnriched: NormalizedJob[] = [];
-
-    for (const job of allResults) {
-      const key = `${job.company.toLowerCase().trim()}_${job.title.toLowerCase().trim()}_${(job.location || '').toLowerCase().trim()}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-
-      // Structure and normalize the location string with canonical resolution
+    const deduplicatedAndEnriched: CareerJob[] = dedupedRaw.map((job) => {
       const canonical = resolveCanonicalLocation(job.location);
       const structured = normalizeLocation(job.location);
-      const detectedCountry = (canonical.countryCode && canonical.countryCode !== 'unknown' ? canonical.countryCode : job.country || structured.countryCode || extractCountryCodeFromLocation(job.location) || '').toLowerCase();
+      const detectedCountry = (
+        canonical.countryCode && canonical.countryCode !== 'unknown'
+          ? canonical.countryCode
+          : job.country || structured.countryCode || extractCountryCodeFromLocation(job.location) || ''
+      ).toLowerCase();
       const detectedState = (canonical.stateCode || structured.stateCode || '').toLowerCase();
       const detectedCity = canonical.city || structured.city || undefined;
       const latitude = canonical.latitude || structured.latitude || job.latitude;
@@ -220,18 +211,20 @@ export async function GET(req: Request) {
         distance_km = calculateDistanceKm(userLat, userLng, latitude, longitude);
       }
 
-      const salary_inr = convertSalaryToInr(
-        {
-          raw: job.salary_or_stipend,
-          min: job.salary_min,
-          max: job.salary_max,
-          currency: job.salary_currency,
-          period: job.salary_period,
-        },
-        fxRates
-      );
+      const salary_inr =
+        job.salary_inr ||
+        convertSalaryToInr(
+          {
+            raw: job.salary_or_stipend,
+            min: job.salary_min,
+            max: job.salary_max,
+            currency: job.salary_currency,
+            period: job.salary_period,
+          },
+          fxRates
+        );
 
-      deduplicatedAndEnriched.push({
+      return {
         ...job,
         salary_inr,
         country: detectedCountry || undefined,
@@ -240,18 +233,17 @@ export async function GET(req: Request) {
         latitude,
         longitude,
         distance_km,
-      });
-    }
+      };
+    });
 
-    // 3. Global Filters (Keywords Query, Type, Mode, Experience Level, Date Posted, Source Portal, Location text)
+    // 3. Global Filters (Keywords Query, Type, Mode, Experience Level, Date Posted, Company, Location)
     let filteredList = deduplicatedAndEnriched;
 
-    // A. Keywords Search Query (Searches title, company, location, description, requirements, tags with word boundary matching)
+    // A. Keywords Search Query (Searches title, company, location, description, skills, requirements)
     if (q) {
       const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
       const tokenRegexes = tokens.map((t) => {
         const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Word boundary matching prevents false positives (e.g. "sify" in "classify", "cisco" in "san francisco")
         return new RegExp(`\\b${escaped}`, 'i');
       });
 
@@ -264,11 +256,11 @@ export async function GET(req: Request) {
           job.state || '',
           job.country || '',
           job.description || '',
+          (job.skills || []).join(' '),
           (job.requirements || []).join(' '),
           job.work_mode || '',
           job.type || '',
           job.experience_level || '',
-          job.source || '',
         ].join(' ');
 
         return tokenRegexes.every((regex) => regex.test(searchable));
@@ -332,11 +324,11 @@ export async function GET(req: Request) {
       }
     }
 
-    // F. Source Portal Filter
-    if (source !== 'all') {
-      const normalizedSource = source.replace(/[\s_-]+/g, '').toLowerCase();
-      filteredList = filteredList.filter((job) =>
-        (job.source || '').replace(/[\s_-]+/g, '').toLowerCase().includes(normalizedSource)
+    // F. Company Filter (dynamic employer filtering — never exposes source/platform names)
+    if (companyFilter && companyFilter.toLowerCase() !== 'all') {
+      const targetComp = companyFilter.toLowerCase().trim();
+      filteredList = filteredList.filter(
+        (job) => (job.company || '').toLowerCase().trim() === targetComp || (job.company || '').toLowerCase().includes(targetComp)
       );
     }
 
@@ -469,14 +461,18 @@ export async function GET(req: Request) {
       });
     }
 
-    // 5. Compute Facets for active counts in filters
+    // 5. Compute Facets for active counts in filters (including real employers)
     const facets = {
       countries: {} as Record<string, number>,
       states: {} as Record<string, number>,
       cities: {} as Record<string, number>,
+      companies: {} as Record<string, number>,
     };
 
     for (const job of filteredList) {
+      if (job.company) {
+        facets.companies[job.company] = (facets.companies[job.company] || 0) + 1;
+      }
       if (job.country) {
         facets.countries[job.country] = (facets.countries[job.country] || 0) + 1;
       }
@@ -574,7 +570,7 @@ export async function GET(req: Request) {
     const paginated = filteredList.slice(startIndex, startIndex + limit);
 
     // 8. No-Dead-Ends Fallback Cascade
-    let fallbackJobs: NormalizedJob[] = [];
+    let fallbackJobs: CareerJob[] = [];
     let fallbackInfo: {
       hasFallback: boolean;
       scope: 'radius' | 'state' | 'country' | 'remote' | 'none';
@@ -659,40 +655,24 @@ export async function GET(req: Request) {
       }
     }
 
-    const hasJSearch = Boolean(process.env.RAPIDAPI_KEY);
-    const boardCounts: Record<string, number> = {};
-    for (const job of deduplicatedAndEnriched) {
-      const sKey = (job.source || '').replace(/\s+/g, '').toLowerCase();
-      boardCounts[sKey] = (boardCounts[sKey] || 0) + 1;
-    }
+    const companies = getEmployerFacets(filteredList.length > 0 ? filteredList : deduplicatedAndEnriched);
 
     const responsePayload = {
-      jobs: paginated,
+      jobs: paginated.map((j) => toPublic(j)),
       total,
       page,
       totalPages,
       hasMore: page < totalPages,
       facets,
-      fallbackJobs: fallbackJobs.length > 0 ? fallbackJobs : undefined,
+      companies,
+      fallbackJobs: fallbackJobs.length > 0 ? fallbackJobs.map((j) => toPublic(j)) : undefined,
       fallbackInfo,
-      portalWarnings: Object.keys(portalErrors).length > 0 ? portalErrors : undefined,
-      sourceStats: aggregatorStats,
       exchangeRateMeta: fxRates
         ? {
             rateDate: fxRates.rateDate,
             isFallback: fxRates.isFallback,
-            source: fxRates.source,
           }
         : null,
-      sevenBoardsStatus: {
-        remoteok: { live: true, count: boardCounts['remoteok'] || 0, mode: 'live_api' },
-        yc: { live: true, count: boardCounts['ycombinator'] || 0, mode: 'live_api' },
-        linkedin: { live: hasJSearch, count: boardCounts['linkedin'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
-        indeed: { live: hasJSearch, count: boardCounts['indeed'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
-        glassdoor: { live: hasJSearch, count: boardCounts['glassdoor'] || 0, mode: hasJSearch ? 'jsearch_aggregator' : 'prefilled_link' },
-        wellfound: { live: false, count: boardCounts['wellfound'] || 0, mode: 'prefilled_link' },
-        jobcase: { live: false, count: boardCounts['jobcase'] || 0, mode: 'prefilled_link' },
-      },
     };
 
     globalSearchCache.set(cacheKey, {

@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAuthOr401 } from '@/lib/authServer';
+import { sanitizeNotificationForPublic } from '@/lib/careers/sanitizer';
 
 export async function GET(req: Request) {
   try {
     const { auth, errorResponse } = await requireAuthOr401(req);
     if (errorResponse) return errorResponse;
 
-    const notifications = await db.getNotifications(auth.user.id);
+    const rawNotifications = await db.getNotifications(auth.user.id);
+    const notifications = rawNotifications.map((n) => sanitizeNotificationForPublic(n));
     const unreadCount = notifications.filter(n => !n.read).length;
     return NextResponse.json({ notifications, unreadCount });
   } catch (err: any) {

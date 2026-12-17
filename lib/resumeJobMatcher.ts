@@ -326,28 +326,21 @@ export function classifySubmissionSupport(source: string, url: string): {
   reason: string;
 } {
   const srcLower = (source || '').trim().toLowerCase();
-  if (srcLower === 'direct career page' || srcLower === 'freehire') {
+  if (
+    srcLower === 'direct career page' ||
+    srcLower === 'freehire' ||
+    srcLower === 'greenhouse'
+  ) {
     return {
       canAutoSubmit: true,
-      reason: 'Employer accepts official direct application submissions through HELP U.',
-    };
-  }
-
-  let host = source;
-  try {
-    host = new URL(url).hostname;
-  } catch {}
-
-  if (['linkedin', 'indeed', 'glassdoor', 'cisco', 'red hat'].some((k) => srcLower.includes(k))) {
-    return {
-      canAutoSubmit: false,
-      reason: `${source} requires candidate account login, verification, or anti-bot checks. HELP U opens ${host} for you to submit manually.`,
+      reason: 'Employer accepts direct application submissions through HELP U.',
     };
   }
 
   return {
     canAutoSubmit: false,
-    reason: `${source} does not provide an unauthenticated public submit API (${host} may require custom ATS questions or CAPTCHA). HELP U opens the official posting for you to submit manually.`,
+    reason:
+      'This role requires completing submission on the employer’s official careers page (account login, CAPTCHA, or custom screening questions). HELP U prepares your details and opens the page for confirmation.',
   };
 }
 

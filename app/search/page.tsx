@@ -33,7 +33,7 @@ import {
   Flag,
 } from 'lucide-react';
 import { NormalizedJob } from '../api/search/jobs/route';
-import { BRAND, getPortalSourceLabel } from '@/lib/config/brand';
+import { BRAND } from '@/lib/config/brand';
 import JobSalaryDisplay from '@/components/JobSalaryDisplay';
 import CountryFlag from '@/components/CountryFlag';
 import CascadingLocationFilter from '@/components/CascadingLocationFilter';
@@ -53,7 +53,7 @@ function SearchPageContent() {
   const initialJobType = searchParams.get('job_type') || 'all';
   const initialPosted = searchParams.get('posted') || 'all';
   const initialMinSalaryLpa = searchParams.get('min_salary_lpa') || '0';
-  const initialSource = searchParams.get('source') || 'all';
+  const initialCompany = searchParams.get('company') || 'all';
   const initialLocation = searchParams.get('location') || '';
   const initialCountries = searchParams.get('countries') || '';
   const initialStates = searchParams.get('states') || '';
@@ -90,7 +90,8 @@ function SearchPageContent() {
   const [expLevel, setExpLevel] = useState<string>(initialLevel);
   const [jobType, setJobType] = useState<string>(initialJobType);
   const [datePosted, setDatePosted] = useState<string>(initialPosted);
-  const [sourcePortal, setSourcePortal] = useState<string>(initialSource);
+  const [companyFilter, setCompanyFilter] = useState<string>(initialCompany);
+  const [availableCompanies, setAvailableCompanies] = useState<string[]>([]);
   const [internshipPaid, setInternshipPaid] = useState<string>('all');
   const [internshipDuration, setInternshipDuration] = useState<string>('');
   const [minSalaryLpa, setMinSalaryLpa] = useState<string>(initialMinSalaryLpa);
@@ -117,11 +118,11 @@ function SearchPageContent() {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [portalWarnings, setPortalWarnings] = useState<Record<string, string>>({});
   const [facets, setFacets] = useState<{
     countries?: Record<string, number>;
     states?: Record<string, number>;
     cities?: Record<string, number>;
+    companies?: Record<string, number>;
   }>({});
 
   // Interaction state
@@ -168,7 +169,7 @@ function SearchPageContent() {
     const urlLevel = searchParams.get('seniority') || searchParams.get('level') || 'all';
     const urlJobType = searchParams.get('job_type') || 'all';
     const urlLoc = searchParams.get('location') || '';
-    const urlSource = searchParams.get('source') || 'all';
+    const urlCompany = searchParams.get('company') || 'all';
     const urlPosted = searchParams.get('posted') || 'all';
     const urlCountries = searchParams.get('countries');
     const urlStates = searchParams.get('states');
@@ -189,7 +190,7 @@ function SearchPageContent() {
     setExpLevel(urlLevel);
     setJobType(urlJobType);
     setLocationInput(urlLoc);
-    setSourcePortal(urlSource);
+    setCompanyFilter(urlCompany);
     setDatePosted(urlPosted);
     setUserLat(urlLat);
     setUserLng(urlLng);
@@ -246,7 +247,7 @@ function SearchPageContent() {
       if (workMode !== 'all') params.set('mode', workMode);
       if (expLevel !== 'all') params.set('level', expLevel);
       if (datePosted !== 'all') params.set('posted', datePosted);
-      if (sourcePortal !== 'all') params.set('source', sourcePortal);
+      if (companyFilter !== 'all') params.set('company', companyFilter);
       if (internshipPaid !== 'all') params.set('paid', internshipPaid);
       if (internshipDuration) params.set('duration', internshipDuration);
       if (minSalaryLpa && minSalaryLpa !== '0') params.set('min_salary_lpa', minSalaryLpa);
@@ -284,10 +285,10 @@ function SearchPageContent() {
       if (data.facets) {
         setFacets(data.facets);
       }
-      if (data.portalWarnings) {
-        setPortalWarnings(data.portalWarnings);
-      } else {
-        setPortalWarnings({});
+      if (Array.isArray(data.companies)) {
+        setAvailableCompanies(data.companies);
+      } else if (data.facets?.companies) {
+        setAvailableCompanies(Object.keys(data.facets.companies).sort((a, b) => a.localeCompare(b)));
       }
     } catch (err: any) {
       console.error(err);
@@ -303,7 +304,7 @@ function SearchPageContent() {
     workMode,
     expLevel,
     datePosted,
-    sourcePortal,
+    companyFilter,
     internshipPaid,
     internshipDuration,
     minSalaryLpa,
@@ -426,7 +427,7 @@ function SearchPageContent() {
     setWorkMode('all');
     setExpLevel('all');
     setDatePosted('all');
-    setSourcePortal('all');
+    setCompanyFilter('all');
     setInternshipPaid('all');
     setInternshipDuration('');
     setMinSalaryLpa('0');
@@ -533,9 +534,8 @@ function SearchPageContent() {
             jobType: job.job_type || (job.type === 'internship' ? 'internship' : 'fulltime'),
             salary: job.salary_or_stipend || undefined,
             salaryCurrency: job.salary_currency,
-            sourceName: getPortalSourceLabel(job.source),
-            sourceUrl: job.url,
-            requiresFollowAttribution: Boolean(job.requires_follow_attribution),
+            sourceName: (job as any).isOfficialCareersSite ? 'Official Careers Site' : 'Employer Portal',
+            sourceUrl: (job as any).applyUrl || job.url,
             status: 'Saved',
           }),
         });
@@ -685,21 +685,19 @@ function SearchPageContent() {
             </div>
           </div>
 
-          {/* Portal / Source Badge & Save Bookmark */}
+          {/* Careers Site Badge & Save Bookmark */}
           <div className="flex items-center gap-2 shrink-0">
             {job.requires_manual_login && (
-              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded-md border border-amber-200" title="This ATS requires candidate login credentials. Review Mode is recommended.">
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded-md border border-amber-200" title="This careers portal requires candidate login. Review Mode is recommended.">
                 <AlertCircle className="w-3 h-3 text-amber-600" />
-                Manual Login ATS
+                Manual Login Required
               </span>
             )}
-            <span className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg border ${job.source === 'freehire'
-                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                : 'text-slate-600 bg-slate-100 border-slate-200/60'
-              }`}>
-              {job.source === 'freehire' && <Zap className="w-3 h-3 text-amber-500" />}
-              {getPortalSourceLabel(job.source)}
-            </span>
+            {(job as any).isOfficialCareersSite && (
+              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200">
+                Official Careers Site
+              </span>
+            )}
             <button
               type="button"
               onClick={() => toggleSaveJob(job)}
@@ -904,10 +902,12 @@ function SearchPageContent() {
                 <span className="text-slate-500 font-medium">Company:</span>
                 <span className="font-bold text-slate-900 text-right">{confirmModalJob.company}</span>
               </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-slate-500 font-medium">Source Portal:</span>
-                <span className="font-semibold text-slate-700 text-right">{confirmModalJob.source}</span>
-              </div>
+              {(confirmModalJob as any).isOfficialCareersSite && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-500 font-medium">Channel:</span>
+                  <span className="font-semibold text-emerald-700 text-right">Official Careers Site</span>
+                </div>
+              )}
             </div>
 
             <p className="text-sm sm:text-xs text-slate-600 leading-relaxed">
@@ -1366,41 +1366,26 @@ function SearchPageContent() {
               </div>
             </div>
 
-            {/* Source Portal */}
+            {/* Company Filter (Dynamic Employers in Results) */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Source Portal
+                Company
               </label>
               <select
-                value={sourcePortal}
+                aria-label="Filter by company"
+                value={companyFilter}
                 onChange={(e) => {
-                  setSourcePortal(e.target.value);
+                  setCompanyFilter(e.target.value);
                   setPage(1);
                 }}
                 className="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-semibold outline-none focus:border-indigo-500 focus:bg-white"
               >
-                <option value="all">🌐 All Live Sources</option>
-                <optgroup label="Live Job APIs (Auto-Fetched)">
-                  <option value="remote ok">Remote OK (Live API)</option>
-                  <option value="y combinator">Y Combinator (Live HN API)</option>
-                  <option value="remotive">Remotive</option>
-                  <option value="the muse">The Muse</option>
-                  <option value="arbeitnow">Arbeitnow</option>
-                  <option value="freehire">⚡ {BRAND.portalName}</option>
-                </optgroup>
-                <optgroup label="Optional Aggregator (If Keyed)">
-                  <option value="linkedin">LinkedIn</option>
-                  <option value="indeed">Indeed</option>
-                  <option value="glassdoor">Glassdoor</option>
-                </optgroup>
-                <optgroup label="Direct Company Portals (Official)">
-                  <option value="cisco">🏢 Cisco Careers (Official)</option>
-                  <option value="redhat">🎩 Red Hat Careers (Official)</option>
-                  <option value="bosch">⚙️ Bosch Careers (Official)</option>
-                  <option value="pricol">🚗 Pricol Careers (Official)</option>
-                  <option value="greenhouse">Greenhouse / SmartRecruiters ATS</option>
-                  <option value="direct">Direct Career Pages</option>
-                </optgroup>
+                <option value="all">All Companies</option>
+                {availableCompanies.map((company) => (
+                  <option key={company} value={company}>
+                    {company}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -1523,7 +1508,7 @@ function SearchPageContent() {
                   </span>
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
-                  <span>Auto-fetched live jobs across Remote OK, Y Combinator, ATS &amp; open feeds</span>
+                  <span>Auto-fetched open roles across direct company career portals &amp; global opportunities</span>
                   <span>·</span>
                   <Link href="/tracker?tab=saved" className="text-indigo-600 font-bold hover:underline">
                     View Saved &amp; Tracked →
@@ -1656,25 +1641,6 @@ function SearchPageContent() {
               </div>
             )}
 
-            {/* Portal Warnings if any source timed out */}
-            {Object.keys(portalWarnings).length > 0 && (
-              <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-2xl text-xs flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>
-                    Note: Portal response delayed from <strong>{Object.keys(portalWarnings).join(', ')}</strong>. Showing live results from active sources.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setPortalWarnings({})}
-                  className="text-amber-600 hover:text-amber-800 p-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-
             {/* Loading Skeletons */}
             {loading && (
               <div className="space-y-3">
@@ -1776,8 +1742,8 @@ function SearchPageContent() {
                     <>No listings found in {selectedCountries.map(getCountryName).join(', ')}</>
                   ) : userLat !== null ? (
                     <>No listings found within {radius} km of your location</>
-                  ) : sourcePortal !== 'all' ? (
-                    <>No listings found on <span className="capitalize text-indigo-600 font-extrabold">{sourcePortal} Careers</span></>
+                  ) : companyFilter !== 'all' ? (
+                    <>No listings found for <span className="text-indigo-600 font-extrabold">{companyFilter}</span></>
                   ) : (
                     <>No jobs or internships found</>
                   )}
@@ -1785,8 +1751,8 @@ function SearchPageContent() {
                 <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
                   {hasAnyLocationActive
                     ? `We couldn't find any listings matching "${query || 'current filters'}" in your selected location. Try expanding the distance radius, removing city/state restrictions, or checking "Include Remote jobs".`
-                    : sourcePortal !== 'all'
-                      ? `We couldn't find any opportunities currently open directly on ${sourcePortal.toUpperCase()} careers matching "${query || 'current filters'}". Try searching across all portals or broadening your keyword query.`
+                    : companyFilter !== 'all'
+                      ? `We couldn't find any openings at ${companyFilter} matching "${query || 'current filters'}". Try viewing all companies or broadening your keyword query.`
                       : `We couldn't find any listings matching "${query || 'your filters'}". Try adjusting your keywords, broadening the location, or resetting the filters.`}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
@@ -1807,16 +1773,16 @@ function SearchPageContent() {
                       🌍 Reset Location Filters
                     </button>
                   )}
-                  {sourcePortal !== 'all' && (
+                  {companyFilter !== 'all' && (
                     <button
                       type="button"
                       onClick={() => {
-                        setSourcePortal('all');
+                        setCompanyFilter('all');
                         setPage(1);
                       }}
                       className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl transition-colors border border-indigo-200"
                     >
-                      🌐 Search Across All Portals
+                      🌐 Show All Companies
                     </button>
                   )}
                   <button
@@ -1866,11 +1832,7 @@ function SearchPageContent() {
                     <span className="flex items-center gap-1.5 flex-wrap">
                       <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span>
-                        Live jobs sourced from permitted APIs including{' '}
-                        <a href="https://remoteok.com/" target="_blank" rel="noopener" className="font-bold text-indigo-600 hover:underline">
-                          Remote OK
-                        </a>
-                        , Remotive, The Muse, Arbeitnow &amp; official employer ATS boards.
+                        Live jobs sourced directly from employer career portals and global hiring feeds.
                       </span>
                     </span>
                     <span className="text-slate-400">
@@ -2111,7 +2073,7 @@ function SearchPageContent() {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              We will prepare your tailored resume and profile details for <strong>{confirmModalJob.company}</strong>. You will review everything before final submission on their official ATS board.
+              We will prepare your tailored resume and profile details for <strong>{confirmModalJob.company}</strong>. You will review everything before final submission on their careers page.
             </p>
 
             <div className="pt-2 flex items-center justify-end gap-2">

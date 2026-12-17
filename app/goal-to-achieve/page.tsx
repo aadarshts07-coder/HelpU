@@ -605,7 +605,7 @@ export default function GoalToAchievePage() {
             title: role.title,
             company: role.company,
             location: role.location,
-            source: role.source || 'Certification Evidence Index',
+            source: 'Employer Careers Site',
             url: role.url,
           },
         }),
@@ -821,7 +821,7 @@ export default function GoalToAchievePage() {
       <Sidebar />
       <PageSlotReveal pageTitle="Goal to Achieve">
         <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 relative overflow-x-hidden">
-          
+
           {/* ================= PAGE HEADER WITH SOFT GRADIENT MESH ================= */}
           <div className="relative pb-4 border-b border-slate-200">
             {/* Soft gradient-mesh glow behind title */}
@@ -930,11 +930,10 @@ export default function GoalToAchievePage() {
                       key={chip}
                       type="button"
                       onClick={() => setGoal(chip)}
-                      className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all border touch-manipulation ${
-                        isActive
+                      className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all border touch-manipulation ${isActive
                           ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 text-white border-transparent shadow-xs'
                           : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-200 shadow-2xs'
-                      }`}
+                        }`}
                     >
                       {chip}
                     </button>
@@ -954,11 +953,10 @@ export default function GoalToAchievePage() {
                 type="button"
                 disabled={isAnalyzing}
                 onClick={handleAnalyze}
-                className={`w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-xs text-white shadow-md transition-all inline-flex items-center justify-center gap-2 touch-manipulation ${
-                  isAnalyzing
+                className={`w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-xs text-white shadow-md transition-all inline-flex items-center justify-center gap-2 touch-manipulation ${isAnalyzing
                     ? 'bg-indigo-300 cursor-wait'
                     : 'bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 hover:from-indigo-500 hover:via-violet-500 hover:to-pink-500 hover:-translate-y-0.5 active:scale-[0.98] shadow-indigo-500/25'
-                }`}
+                  }`}
               >
                 {isAnalyzing ? (
                   <>
@@ -1033,11 +1031,11 @@ export default function GoalToAchievePage() {
           {/* ================= 4. RESULTS SECTION ================= */}
           {record && record.result && !isAnalyzing && (
             <div className="space-y-8 animate-in fade-in duration-300">
-              
+
               {/* TOP DASHBOARD: READINESS RING & STATS */}
               <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-light-sm">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  
+
                   {/* Readiness Ring (0–100) with Indigo->Cyan->Emerald Gradient */}
                   <div className="lg:col-span-4 flex flex-col items-center justify-center text-center p-2">
                     <div className="relative w-36 h-36 flex items-center justify-center">
@@ -1092,8 +1090,8 @@ export default function GoalToAchievePage() {
                         {currentScore >= 85
                           ? '🌟 High Interview Probability'
                           : currentScore >= 70
-                          ? '🚀 Competitive Contender'
-                          : '⚡ Key Gaps to Close'}
+                            ? '🚀 Competitive Contender'
+                            : '⚡ Key Gaps to Close'}
                       </span>
                       {bonusEarned > 0 && (
                         <p className="text-[11px] font-semibold text-emerald-600">
@@ -1215,17 +1213,16 @@ export default function GoalToAchievePage() {
                       <article
                         key={gap.id}
                         id={`gap-card-${gap.id}`}
-                        className={`rounded-3xl border transition-all duration-300 bg-white overflow-hidden shadow-light-sm ${visuals.borderLeft} ${
-                          isHighlighted
+                        className={`rounded-3xl border transition-all duration-300 bg-white overflow-hidden shadow-light-sm ${visuals.borderLeft} ${isHighlighted
                             ? 'ring-2 ring-indigo-500 shadow-md'
                             : isAllDone
-                            ? 'border-emerald-300 bg-emerald-50/20'
-                            : gap.severity === 'high'
-                            ? 'border-rose-200'
-                            : gap.severity === 'medium'
-                            ? 'border-amber-200'
-                            : 'border-sky-200'
-                        }`}
+                              ? 'border-emerald-300 bg-emerald-50/20'
+                              : gap.severity === 'high'
+                                ? 'border-rose-200'
+                                : gap.severity === 'medium'
+                                  ? 'border-amber-200'
+                                  : 'border-sky-200'
+                          }`}
                       >
                         {/* Card Header (Accessible Trigger) */}
                         <button
@@ -1286,7 +1283,7 @@ export default function GoalToAchievePage() {
                         {/* Expandable Body */}
                         {isExpanded && (
                           <div className="px-5 pb-6 sm:px-6 space-y-5 border-t border-slate-100 pt-4 animate-in fade-in">
-                            
+
                             {/* Side-by-Side Comparison: Resume Now vs Goal Needs (with category tint) */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                               {/* Left: Your Resume Now */}
@@ -1342,11 +1339,10 @@ export default function GoalToAchievePage() {
                                   return (
                                     <label
                                       key={step.id}
-                                      className={`flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                                        checked
+                                      className={`flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${checked
                                           ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                                           : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-50/50'
-                                      }`}
+                                        }`}
                                     >
                                       <input
                                         type="checkbox"
@@ -1498,11 +1494,10 @@ export default function GoalToAchievePage() {
                         key={f.key}
                         type="button"
                         onClick={() => setCertFilter(f.key as any)}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 transition-all border ${
-                          certFilter === f.key
+                        className={`px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 transition-all border ${certFilter === f.key
                             ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                             : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/70'
-                        }`}
+                          }`}
                       >
                         {f.label}
                       </button>
@@ -1609,11 +1604,10 @@ export default function GoalToAchievePage() {
                       return (
                         <div
                           key={cert.certKey}
-                          className={`rounded-3xl p-5 sm:p-6 bg-white border transition-all duration-200 flex flex-col justify-between space-y-4 shadow-light-sm ${
-                            isEarned
+                          className={`rounded-3xl p-5 sm:p-6 bg-white border transition-all duration-200 flex flex-col justify-between space-y-4 shadow-light-sm ${isEarned
                               ? 'border-emerald-300 bg-emerald-50/20 shadow-light-sm'
                               : 'border-slate-200 hover:border-slate-300 hover:-translate-y-0.5'
-                          }`}
+                            }`}
                         >
                           {/* Top: Issuer Avatar & Attention Tags */}
                           <div className="space-y-3">
@@ -1651,27 +1645,26 @@ export default function GoalToAchievePage() {
                               {cert.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                    tag === 'best_roi'
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${tag === 'best_roi'
                                       ? 'bg-rose-50 text-rose-700 border-rose-200'
                                       : tag === 'free'
-                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                      : tag === 'fastest'
-                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                      : tag === 'most_requested'
-                                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                                      : 'bg-purple-50 text-purple-700 border-purple-200'
-                                  }`}
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                        : tag === 'fastest'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                          : tag === 'most_requested'
+                                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                            : 'bg-purple-50 text-purple-700 border-purple-200'
+                                    }`}
                                 >
                                   {tag === 'best_roi'
                                     ? '🔥 Best ROI'
                                     : tag === 'free'
-                                    ? '🆓 Free'
-                                    : tag === 'fastest'
-                                    ? '⚡ Fastest'
-                                    : tag === 'most_requested'
-                                    ? '🏢 Most requested'
-                                    : '🚀 Stretch'}
+                                      ? '🆓 Free'
+                                      : tag === 'fastest'
+                                        ? '⚡ Fastest'
+                                        : tag === 'most_requested'
+                                          ? '🏢 Most requested'
+                                          : '🚀 Stretch'}
                                 </span>
                               ))}
                             </div>
@@ -1753,11 +1746,10 @@ export default function GoalToAchievePage() {
                                       key={emp.company}
                                       type="button"
                                       onClick={() => setExpandedEmployerKey(isSelected ? null : employerKey)}
-                                      className={`px-2 py-1 rounded-xl text-[10px] font-bold border transition-all flex items-center gap-1.5 ${
-                                        isSelected
+                                      className={`px-2 py-1 rounded-xl text-[10px] font-bold border transition-all flex items-center gap-1.5 ${isSelected
                                           ? 'bg-cyan-600 text-white border-cyan-500 shadow-xs'
                                           : 'bg-white text-slate-700 border-slate-200 hover:border-cyan-400 hover:bg-cyan-50/40'
-                                      }`}
+                                        }`}
                                       title={`Click to view open roles at ${emp.company}`}
                                     >
                                       <span className={`w-3.5 h-3.5 rounded text-[8px] flex items-center justify-center font-black ${empVisual.bg}`}>
@@ -1813,7 +1805,7 @@ export default function GoalToAchievePage() {
                                             >
                                               <div className="space-y-0.5">
                                                 <span className="font-bold text-slate-900 block">{role.title}</span>
-                                                <span className="text-[10px] text-slate-500">{role.location} · {role.source}</span>
+                                                <span className="text-[10px] text-slate-500">{role.location}</span>
                                               </div>
                                               <div className="flex items-center gap-1.5 shrink-0">
                                                 <a
@@ -1827,11 +1819,10 @@ export default function GoalToAchievePage() {
                                                 <button
                                                   type="button"
                                                   onClick={() => handleAddToTracker(role)}
-                                                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all border ${
-                                                    isTracked
+                                                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all border ${isTracked
                                                       ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                                       : 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600'
-                                                  }`}
+                                                    }`}
                                                 >
                                                   {isTracked ? 'Tracked ✓' : '+ Tracker'}
                                                 </button>
@@ -1892,15 +1883,14 @@ export default function GoalToAchievePage() {
                                       type="button"
                                       onClick={() => handleUpdateCertStatus(cert.certKey, st)}
                                       title={`Mark as ${st.replace('_', ' ')}`}
-                                      className={`py-1 text-[9px] font-bold rounded capitalize border transition-all text-center ${
-                                        isCurrent
+                                      className={`py-1 text-[9px] font-bold rounded capitalize border transition-all text-center ${isCurrent
                                           ? st === 'earned'
                                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
                                             : 'bg-indigo-600 text-white border-indigo-600'
                                           : isPassed
-                                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                          : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70'
-                                      }`}
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70'
+                                        }`}
                                     >
                                       {st === 'not_started' ? 'Pending' : st === 'booked' ? 'Booked' : st}
                                     </button>
@@ -1955,11 +1945,10 @@ export default function GoalToAchievePage() {
                                 onClick={() =>
                                   handleUpdateCertStatus(cert.certKey, isEarned ? 'not_started' : 'earned')
                                 }
-                                className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1 border shadow-2xs ${
-                                  isEarned
+                                className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-1 border shadow-2xs ${isEarned
                                     ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                     : 'bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border-slate-200 hover:border-emerald-300'
-                                }`}
+                                  }`}
                                 title={isEarned ? 'Marked as Earned' : 'Mark as Earned'}
                               >
                                 <Check className="w-3 h-3" />
@@ -2007,17 +1996,17 @@ export default function GoalToAchievePage() {
                     const phaseVisuals =
                       pIdx === 0
                         ? {
-                            topBorder: 'border-t-4 border-t-cyan-500',
-                            pill: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-                            bulletColor: 'bg-cyan-500',
-                          }
+                          topBorder: 'border-t-4 border-t-cyan-500',
+                          pill: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+                          bulletColor: 'bg-cyan-500',
+                        }
                         : pIdx === 1
-                        ? {
+                          ? {
                             topBorder: 'border-t-4 border-t-violet-500',
                             pill: 'bg-violet-50 text-violet-800 border-violet-200',
                             bulletColor: 'bg-violet-500',
                           }
-                        : {
+                          : {
                             topBorder: 'border-t-4 border-t-emerald-500',
                             pill: 'bg-emerald-50 text-emerald-800 border-emerald-200',
                             bulletColor: 'bg-emerald-500',

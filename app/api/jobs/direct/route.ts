@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         type: item.type === 'internship' ? 'internship' : 'job',
         salary_or_stipend: item.salary || '',
         posted_at: new Date().toISOString(),
-        source: 'Direct Career Page',
+        source: 'Official Careers Site',
         url: item.applyUrl.trim(),
         description: validation.cleanDescription,
         requirements: Array.isArray(item.requirements) ? item.requirements : [],

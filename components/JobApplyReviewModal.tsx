@@ -163,8 +163,8 @@ export default function JobApplyReviewModal({
       jobType: entry.job.job_type || 'fulltime',
       salary: entry.job.salary_or_stipend,
       salaryCurrency: entry.job.salary_currency,
-      source: entry.job.source,
-      url: entry.job.url,
+      source: entry.job.isOfficialCareersSite ? 'Official Careers Site' : 'Employer',
+      url: entry.job.applyUrl || entry.job.url,
       matchScore: entry.matchScore,
     },
     resumeVersionId,
@@ -201,7 +201,7 @@ export default function JobApplyReviewModal({
     );
 
     if (approvedDirectItems.length === 0) {
-      setFormError('No checked official auto-submit jobs ready. External postings use "Apply on site" below.');
+      setFormError('No checked direct-submit jobs ready. Other postings open the employer page via "Apply" below.');
       return;
     }
 
@@ -258,7 +258,7 @@ export default function JobApplyReviewModal({
           ...buildPayloadBase(entry),
           action: 'save_needs_action',
           isAutoApply: false,
-          obstacleReason: entry.applyPolicyReason || `External application opened on ${entry.job.source}.`,
+          obstacleReason: entry.applyPolicyReason || `Application opened for ${entry.job.company}.`,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -273,14 +273,14 @@ export default function JobApplyReviewModal({
       }
 
       if (typeof window !== 'undefined') {
-        window.open(entry.job.url, '_blank', 'noopener,noreferrer');
+        window.open(entry.job.applyUrl || entry.job.url, '_blank', 'noopener,noreferrer');
       }
       setItemStates((prev) => ({
         ...prev,
         [entry.job.id]: {
           ...prev[entry.job.id],
           phase: 'awaiting_external_confirm',
-          message: `Opened ${entry.job.source} in a new tab. Confirm below only if you submitted.`,
+          message: `Opened ${entry.job.company} application page in a new tab. Confirm below only if you submitted.`,
         },
       }));
       onAppliedOrUpdated(entry.job.id, 'Needs Action', key);
@@ -592,9 +592,13 @@ export default function JobApplyReviewModal({
                       <div className="min-w-0">
                         <div className="text-sm font-extrabold text-slate-900">{entry.job.title}</div>
                         <div className="text-xs text-slate-600 mt-0.5">
-                          {entry.job.company} · {entry.job.location} ·{' '}
-                          <span className="font-semibold text-indigo-700">{entry.job.source}</span> ·{' '}
-                          <span className="font-bold">{entry.matchScore}% match</span>
+                          {entry.job.company} · {entry.job.location}
+                          {entry.job.isOfficialCareersSite && (
+                            <>
+                              {' '}· <span className="font-semibold text-emerald-700">Official Careers Site</span>
+                            </>
+                          )}{' '}
+                          · <span className="font-bold">{entry.matchScore}% match</span>
                         </div>
                       </div>
                     </label>
@@ -607,11 +611,11 @@ export default function JobApplyReviewModal({
                         </span>
                       ) : entry.supportsDirectSubmit ? (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Official Auto-Submit
+                          Direct Submit
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                          Apply on Site
+                          Apply
                         </span>
                       )}
                     </div>
@@ -651,7 +655,7 @@ export default function JobApplyReviewModal({
                       {st.phase !== 'awaiting_external_confirm' ? (
                         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                           <span className="text-[11px] text-slate-600">
-                            {entry.applyPolicyReason || `${entry.job.source} requires applying directly on their site.`}
+                            {entry.applyPolicyReason || `${entry.job.company} requires completing submission on their careers page.`}
                           </span>
                           <button
                             type="button"
@@ -659,14 +663,14 @@ export default function JobApplyReviewModal({
                             onClick={() => handleOpenExternalSite(entry)}
                             className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50 touch-manipulation"
                           >
-                            <span>Apply on site</span>
+                            <span>Apply</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ) : (
                         <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
                           <p className="text-xs font-bold text-slate-900">
-                            Did you submit your application on {entry.job.source}?
+                            Did you submit your application at {entry.job.company}?
                           </p>
                           <div className="flex flex-wrap items-center gap-2">
                             <button

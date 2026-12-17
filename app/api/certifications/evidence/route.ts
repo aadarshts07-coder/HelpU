@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { evidenceService } from '@/lib/certifications/evidence-service';
 import { CERTIFICATION_CATALOG_MAP } from '@/lib/data/certifications-catalog';
 import { DiscoveredCertification } from '@/lib/certifications/types';
+import { canonicalizeEmployerUrl } from '@/lib/careers/sanitizer';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,12 +46,26 @@ export async function GET(req: Request) {
     };
 
     const evidence = evidenceService.findEvidenceForCertification(cert);
+    const sanitizedEvidence = {
+      ...evidence.evidence,
+      topEmployers: (evidence.evidence?.topEmployers || []).map((emp: any) => ({
+        ...emp,
+        sampleRoles: (emp.sampleRoles || []).map((role: any) => {
+          const { source: _ignoredSource, ...restRole } = role;
+          const cleanUrl = canonicalizeEmployerUrl(role.url, role.company || emp.company, role.title);
+          return {
+            ...restRole,
+            url: cleanUrl || role.url,
+          };
+        }),
+      })),
+    };
 
     return NextResponse.json({
       success: true,
       certKey,
       name: cat.name,
-      evidence: evidence.evidence,
+      evidence: sanitizedEvidence,
       matchScoreBefore: evidence.matchScoreBefore,
       matchScoreAfter: evidence.matchScoreAfter,
     });

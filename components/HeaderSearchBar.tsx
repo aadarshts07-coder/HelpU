@@ -521,9 +521,9 @@ export default function HeaderSearchBar() {
                   {job.title}
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {job.source && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-                      {job.source}
+                  {(job as any).isOfficialCareersSite && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700">
+                      Official Careers Site
                     </span>
                   )}
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600" />

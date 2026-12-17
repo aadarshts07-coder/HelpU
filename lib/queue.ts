@@ -5,6 +5,7 @@ import { executePlaywrightApplication } from '../workers/playwrightRunner';
 import { db } from './db';
 import { sendApplicationStatusEmail } from './email';
 import { getEffectiveCandidateProfile } from './activeCandidateProfile';
+import { isDirectCompanyPortal } from './careers/sanitizer';
 
 let applicationQueue: Queue | null = null;
 let redisConnection: IORedis | null = null;
@@ -100,7 +101,7 @@ export async function queueJobApplication(
     jobTitle: job.title,
     company: job.company,
     location: job.location,
-    portal: job.portal,
+    portal: isDirectCompanyPortal(job.portal) ? 'Official Careers Site' : 'Employer Portal',
     applyUrl: job.applyUrl,
     salary: job.salary,
     matchScore: job.matchScore,

@@ -5,6 +5,10 @@ import { checkRateLimit } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getSavedJobsForUser, readPrivateOriginalResumeFile, saveJobForUser } from '@/lib/userToolsStore';
 import { classifySubmissionSupport } from '@/lib/resumeJobMatcher';
+import {
+  isDirectCompanyPortal,
+  sanitizeApplicationForPublic,
+} from '@/lib/careers/sanitizer';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +35,15 @@ const ApplyRequestSchema = z.object({
     jobType: z.string().trim().max(40).default('fulltime'),
     salary: z.string().trim().max(120).optional(),
     salaryCurrency: z.string().trim().max(12).optional(),
-    source: z.string().trim().min(1).max(80),
-    url: z.string().url('Invalid job application URL.'),
+    source: z.string().trim().max(80).optional().default('Employer'),
+    url: z
+      .string()
+      .trim()
+      .min(1)
+      .refine(
+        (val) => /^https?:\/\//i.test(val) || val.startsWith('/api/jobs/redirect'),
+        'Invalid job application URL.'
+      ),
     matchScore: z.number().min(0).max(100).optional(),
   }),
   resumeVersionId: z.string().trim().max(80).optional(),
@@ -213,6 +224,9 @@ export async function POST(req: Request) {
     ];
 
     // Helper to record non-Applied states consistently in both stores
+    const safePortalLabel = isDirectCompanyPortal(data.job.source)
+      ? 'Official Careers Site'
+      : 'Employer Portal';
     const recordNonAppliedTrackerEntry = async (
       statusValue: 'Needs Action' | 'Failed',
       reasonText: string,
@@ -228,7 +242,7 @@ export async function POST(req: Request) {
         jobType: data.job.jobType,
         salary: data.job.salary,
         salaryCurrency: data.job.salaryCurrency,
-        sourceName: data.job.source,
+        sourceName: safePortalLabel,
         sourceUrl: data.job.url,
         status: statusValue,
         resumeUsedLabel,
@@ -253,7 +267,7 @@ export async function POST(req: Request) {
         jobTitle: data.job.title,
         company: data.job.company,
         location: data.job.location,
-        portal: data.job.source,
+        portal: safePortalLabel,
         applyUrl: data.job.url,
         salary: data.job.salary || 'Not disclosed',
         workMode: data.job.workMode,
@@ -295,8 +309,8 @@ export async function POST(req: Request) {
             error: 'Auto-Apply is currently paused. Resume automation via the Play button before submitting.',
             status: 'failed',
             markedApplied: false,
-            trackerRecord: savedEntry,
-            applicationRecord: appRecord,
+            trackerRecord: sanitizeApplicationForPublic(savedEntry),
+            applicationRecord: sanitizeApplicationForPublic(appRecord),
           },
           { status: 400 }
         );
@@ -315,8 +329,8 @@ export async function POST(req: Request) {
             error: `${data.job.company} is in your blocked companies list.`,
             status: 'failed',
             markedApplied: false,
-            trackerRecord: savedEntry,
-            applicationRecord: appRecord,
+            trackerRecord: sanitizeApplicationForPublic(savedEntry),
+            applicationRecord: sanitizeApplicationForPublic(appRecord),
           },
           { status: 400 }
         );
@@ -332,8 +346,8 @@ export async function POST(req: Request) {
             error: `Daily application limit (${settings.dailyApplicationLimit}) reached. Increase your limit in Settings.`,
             status: 'failed',
             markedApplied: false,
-            trackerRecord: savedEntry,
-            applicationRecord: appRecord,
+            trackerRecord: sanitizeApplicationForPublic(savedEntry),
+            applicationRecord: sanitizeApplicationForPublic(appRecord),
           },
           { status: 429 }
         );
@@ -349,8 +363,8 @@ export async function POST(req: Request) {
             error: `Match score (${jobMatchScore}%) is below your minimum threshold (${settings.jobMatchThreshold}%).`,
             status: 'failed',
             markedApplied: false,
-            trackerRecord: savedEntry,
-            applicationRecord: appRecord,
+            trackerRecord: sanitizeApplicationForPublic(savedEntry),
+            applicationRecord: sanitizeApplicationForPublic(appRecord),
           },
           { status: 400 }
         );
@@ -369,13 +383,13 @@ export async function POST(req: Request) {
       return NextResponse.json({
         status: 'paused_at_verification',
         markedApplied: false,
-        trackerRecord: savedEntry,
-        applicationRecord: appRecord,
+        trackerRecord: sanitizeApplicationForPublic(savedEntry),
+        applicationRecord: sanitizeApplicationForPublic(appRecord),
         message: 'Stopped safely before login/CAPTCHA. Saved as Needs Action in Application Tracker (not marked Applied).',
       });
     }
 
-    // Case A2: Explicit save as Needs Action (user clicked Apply on site and has not confirmed submission yet)
+    // Case A2: Explicit save as Needs Action (user clicked Apply and has not confirmed submission yet)
     if (data.action === 'save_needs_action') {
       const { savedEntry, appRecord } = await recordNonAppliedTrackerEntry(
         'Needs Action',
@@ -387,8 +401,8 @@ export async function POST(req: Request) {
         markedApplied: false,
         applyUrl: data.job.url,
         reason: support.reason,
-        trackerRecord: savedEntry,
-        applicationRecord: appRecord,
+        trackerRecord: sanitizeApplicationForPublic(savedEntry),
+        applicationRecord: sanitizeApplicationForPublic(appRecord),
       });
     }
 
@@ -399,8 +413,8 @@ export async function POST(req: Request) {
       return NextResponse.json({
         status: 'failed',
         markedApplied: false,
-        trackerRecord: savedEntry,
-        applicationRecord: appRecord,
+        trackerRecord: sanitizeApplicationForPublic(savedEntry),
+        applicationRecord: sanitizeApplicationForPublic(appRecord),
         message: reasonText,
       });
     }
@@ -417,15 +431,18 @@ export async function POST(req: Request) {
         markedApplied: false,
         applyUrl: data.job.url,
         reason: support.reason,
-        trackerRecord: savedEntry,
-        applicationRecord: appRecord,
+        trackerRecord: sanitizeApplicationForPublic(savedEntry),
+        applicationRecord: sanitizeApplicationForPublic(appRecord),
       });
     }
 
     // Case C: Official direct submit OR confirmed external manual submission -> mark Applied in Application Tracker!
     const nowIso = new Date().toISOString();
+    const safeConfirmLabel = isDirectCompanyPortal(data.job.source)
+      ? 'Official Careers Site'
+      : 'Employer Portal';
     const noteText = [
-      `Submitted via ${data.action === 'confirm_external_applied' ? `external portal (${data.job.source}) after user confirmation` : `official direct submission (${data.job.source})`}`,
+      `Submitted via ${data.action === 'confirm_external_applied' ? `employer careers page (${data.job.company}) after user confirmation` : `direct application at ${data.job.company}`}`,
       `Resume attachment: ${attachedFileNote}`,
       `Notice period: ${data.screeningAnswers.noticePeriod}`,
       `Expected salary (INR): ${data.screeningAnswers.expectedSalaryInr}`,
@@ -443,7 +460,7 @@ export async function POST(req: Request) {
       jobType: data.job.jobType,
       salary: data.job.salary,
       salaryCurrency: data.job.salaryCurrency,
-      sourceName: data.job.source,
+      sourceName: safeConfirmLabel,
       sourceUrl: data.job.url,
       status: 'Applied',
       resumeUsedLabel,
@@ -467,7 +484,7 @@ export async function POST(req: Request) {
       jobTitle: data.job.title,
       company: data.job.company,
       location: data.job.location,
-      portal: data.job.source,
+      portal: safeConfirmLabel,
       applyUrl: data.job.url,
       salary: data.job.salary || 'Not disclosed',
       workMode: data.job.workMode,
@@ -498,14 +515,14 @@ export async function POST(req: Request) {
     });
 
     console.info(
-      `[API POST /api/resume-builder/apply] user=${auth.user.id} action=${data.action} source="${data.job.source}" company="${data.job.company}" status=Applied`
+      `[API POST /api/resume-builder/apply] user=${auth.user.id} action=${data.action} company="${data.job.company}" status=Applied`
     );
 
     return NextResponse.json({
       status: 'applied',
       markedApplied: true,
-      trackerRecord: savedTrackerJob,
-      applicationRecord: appRecord,
+      trackerRecord: sanitizeApplicationForPublic(savedTrackerJob),
+      applicationRecord: sanitizeApplicationForPublic(appRecord),
       message: `Application for "${data.job.title}" at ${data.job.company} confirmed and recorded as Applied in Application Tracker.`,
     });
   } catch (err: any) {

@@ -87,10 +87,14 @@ export default function ApplicationReviewModal({
               <span>•</span>
               <MapPin className="w-3.5 h-3.5" />
               <span>{application.location}</span>
-              <span>•</span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 font-semibold text-slate-700">
-                {application.portal}
-              </span>
+              {(application as any).sourceBadge === 'Official Careers Site' && (
+                <>
+                  <span>•</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 font-semibold text-emerald-700">
+                    Official Careers Site
+                  </span>
+                </>
+              )}
             </div>
             <div className="mt-2">
               <JobSalaryDisplay

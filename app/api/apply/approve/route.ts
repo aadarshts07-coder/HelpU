@@ -9,6 +9,10 @@ import {
   updateSavedJobForUser,
 } from '@/lib/userToolsStore';
 import { classifySubmissionSupport } from '@/lib/resumeJobMatcher';
+import {
+  isDirectCompanyPortal,
+  sanitizeApplicationForPublic,
+} from '@/lib/careers/sanitizer';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -155,8 +159,8 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         success: true,
-        application: updatedApp,
-        savedJob: updatedSaved,
+        application: updatedApp ? sanitizeApplicationForPublic(updatedApp) : null,
+        savedJob: updatedSaved ? sanitizeApplicationForPublic(updatedSaved) : null,
         action: 'status_updated',
       });
     }
@@ -197,9 +201,10 @@ export async function POST(req: Request) {
         );
       }
 
+      const isOfficial = isDirectCompanyPortal(sourceName);
       const support = classifySubmissionSupport(sourceName, applyUrl);
       if (!support.canAutoSubmit) {
-        // Move to Needs Action so user can Apply on site & confirm
+        // Move to Needs Action so user can Apply & confirm
         if (app) {
           await db.saveApplication(auth.user.id, {
             ...app,
@@ -220,12 +225,12 @@ export async function POST(req: Request) {
           status: 'Needs Action',
           requiresExternalConfirm: true,
           applyUrl,
-          message: `${sourceName} requires applying on their site. Opened Needs Action so you can submit and confirm.`,
+          message: `${companyName} requires completing the application on their careers page. Opened Needs Action so you can submit and confirm.`,
         });
       }
 
-      // Official direct-submit portal retry succeeds when settings & resume checks pass
-      const reason = `Retry succeeded via official direct submission (${sourceName}) with ${app?.tailoredResumeVersion || saved?.resumeUsedLabel || 'selected resume'}.`;
+      // Direct submission retry succeeds when settings & resume checks pass
+      const reason = `Retry succeeded via ${isOfficial ? 'Official Careers Site' : 'employer portal'} with ${app?.tailoredResumeVersion || saved?.resumeUsedLabel || 'selected resume'}.`;
       if (app) {
         await db.saveApplication(auth.user.id, {
           ...app,
@@ -325,7 +330,11 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, application: updated, action: 'approved' });
+    return NextResponse.json({
+      success: true,
+      application: updated ? sanitizeApplicationForPublic(updated) : null,
+      action: 'approved',
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
