@@ -36444,12 +36444,12 @@
     {
       "id": "ee152713-0f41-43c1-b872-1a705c6afe55",
       "userId": "2ddc5e85-edbb-4e90-adb0-23965a77a537",
-      "refreshTokenHash": "cbd38bda341b38c53fef0edd6577789af4d5ce930228b9f905cebc61730d4666",
+      "refreshTokenHash": "d5bde8b00c6dea6805748a76a91ca0aa6918ac0a4a779e855707160c851e12b7",
       "ipAddress": "127.0.0.1",
       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-      "expiresAt": "2026-12-23T17:39:19.229Z",
+      "expiresAt": "2026-12-24T15:22:36.020Z",
       "revokedAt": null,
-      "lastUsedAt": "2026-12-16T17:39:19.250Z",
+      "lastUsedAt": "2026-12-17T15:22:36.026Z",
       "createdAt": "2026-12-15T10:37:49.490Z"
     },
     {

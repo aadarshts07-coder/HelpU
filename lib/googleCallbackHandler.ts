@@ -17,11 +17,12 @@ import {
   clearCookie,
   isRequestHttps,
   parseCookieFromHeader,
+  resolvePublicAppOrigin,
   verifyJwt,
 } from '@/lib/session';
 
 export async function handleGoogleCallback(req: Request): Promise<NextResponse> {
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(/\/$/, '');
+  const appUrl = resolvePublicAppOrigin(req);
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
   const isHttps = isRequestHttps(req);
   const expectedRedirectUri = getGoogleRedirectUri(req);

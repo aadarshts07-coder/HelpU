@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { generateVerificationToken } from '@/lib/security';
 import { sendPasswordResetEmail } from '@/lib/email';
 import { checkRateLimit, recordFailedAttempt } from '@/lib/auth';
+import { resolvePublicAppOrigin } from '@/lib/session';
 
 export async function POST(req: Request) {
   try {
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
 
     // 2. Database lookup
     const user = await db.getUserByEmail(normalizedEmail);
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const appUrl = resolvePublicAppOrigin(req);
 
     if (user && user.status !== 'SUSPENDED') {
       // 3. Generate 32-byte single-use token with 30-minute expiry

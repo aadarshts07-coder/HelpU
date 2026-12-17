@@ -3,16 +3,17 @@ import { db } from '@/lib/db';
 import { sha256Hash } from '@/lib/security';
 import { sendWelcomeEmail } from '@/lib/email';
 import { issueFullSessionCookies } from '@/lib/authServer';
+import { resolvePublicAppOrigin } from '@/lib/session';
 
 /**
  * GET /api/auth/verify?token=...
  * Single-use 32-byte cryptographic token verification link
  */
 export async function GET(req: Request) {
+  const appUrl = resolvePublicAppOrigin(req);
   try {
-    const url = new URL(req.url);
+    const url = new URL(req.url, appUrl);
     const token = url.searchParams.get('token');
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const isHttps = req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https:');
 
     if (!token || token.trim() === '') {
@@ -63,7 +64,6 @@ export async function GET(req: Request) {
     return response;
   } catch (err: any) {
     console.error('Email verification link error:', err);
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     return NextResponse.redirect(`${appUrl}/verify-email?error=server_error`);
   }
 }

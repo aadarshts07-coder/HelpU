@@ -66,11 +66,17 @@ export function getAuthEnvStatus(): AuthEnvStatus {
     missingGoogleVars.push('GOOGLE_CLIENT_SECRET');
   }
 
-  const appUrl = (
+  const rawAppUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.NEXTAUTH_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
     'http://localhost:3000'
-  ).replace(/\/$/, '');
+  )
+    .trim()
+    .replace(/\/$/, '');
+  const appUrl = /^https?:\/\//i.test(rawAppUrl)
+    ? rawAppUrl
+    : `${/^(localhost|127\.0\.0\.1)/i.test(rawAppUrl) ? 'http' : 'https'}://${rawAppUrl}`;
   const googleRedirectUri =
     process.env.GOOGLE_REDIRECT_URI?.trim() || `${appUrl}/auth/google/callback`;
 

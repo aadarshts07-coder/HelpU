@@ -161,9 +161,60 @@ export async function verifyJwt<T extends { exp?: number; type?: string }>(
 export function isRequestHttps(req: Request): boolean {
   const proto = req.headers.get('x-forwarded-proto');
   if (proto) {
-    return proto.split(',')[0].trim() === 'https';
+    return proto.split(',')[0].trim().toLowerCase() === 'https';
   }
   return req.url.startsWith('https:') || process.env.NODE_ENV === 'production';
+}
+
+/**
+ * Safely resolves a full HTTP(S) origin for redirects and OAuth callbacks.
+ * Handles Render's `property: host` (which omits `https://`), `RENDER_EXTERNAL_URL`,
+ * and reverse-proxy `x-forwarded-host` / `x-forwarded-proto` headers without throwing.
+ */
+export function normalizeOriginUrl(raw?: string | null): string | null {
+  if (!raw || !raw.trim()) return null;
+  let candidate = raw.trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(candidate)) {
+    const isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/i.test(candidate);
+    candidate = `${isLocal ? 'http' : 'https'}://${candidate}`;
+  }
+  try {
+    return new URL(candidate).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function resolvePublicAppOrigin(req?: Request): string {
+  const fromEnv =
+    normalizeOriginUrl(process.env.NEXT_PUBLIC_APP_URL) ||
+    normalizeOriginUrl(process.env.NEXTAUTH_URL) ||
+    normalizeOriginUrl(process.env.RENDER_EXTERNAL_URL);
+
+  if (fromEnv) return fromEnv;
+
+  if (req) {
+    const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+    const host = forwardedHost || req.headers.get('host')?.trim();
+    const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+
+    if (host && !host.startsWith('0.0.0.0')) {
+      const proto = forwardedProto || (isRequestHttps(req) ? 'https' : 'http');
+      const resolved = normalizeOriginUrl(`${proto}://${host}`);
+      if (resolved) return resolved;
+    }
+
+    try {
+      const urlOrigin = new URL(req.url).origin;
+      if (urlOrigin && !urlOrigin.includes('0.0.0.0')) {
+        return urlOrigin;
+      }
+    } catch {
+      // ignore invalid req.url
+    }
+  }
+
+  return 'http://localhost:3000';
 }
 
 export function buildCookie(

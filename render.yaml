@@ -19,15 +19,19 @@ services:
       - key: NODE_ENV
         value: production
       - key: NEXT_PUBLIC_APP_URL
-        fromService:
-          type: web
-          name: help-u-web
-          property: host
+        value: https://help-u-web.onrender.com
       - key: NEXTAUTH_URL
-        fromService:
-          type: web
-          name: help-u-web
-          property: host
+        value: https://help-u-web.onrender.com
+      - key: JWT_SECRET
+        generateValue: true # Required for access/refresh/CSRF JWT signing
+      - key: NEXTAUTH_SECRET
+        generateValue: true # Generates a secure session JWT secret automatically
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: https://help-u-web.onrender.com/auth/google/callback
       - key: DATABASE_URL
         fromDatabase:
           name: help-u-db
@@ -36,8 +40,6 @@ services:
         generateValue: true # Generates a unique 32-character encryption key automatically
       - key: CREDENTIAL_SALT
         generateValue: true # Generates a random cryptographic salt automatically
-      - key: NEXTAUTH_SECRET
-        generateValue: true # Generates a secure session JWT secret automatically
       - key: NEXT_PUBLIC_DEMO_EMAIL
         value: alex.morgan@example.com
       - key: NEXT_PUBLIC_DEMO_PASSWORD

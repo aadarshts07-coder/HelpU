@@ -9,13 +9,14 @@ import {
   buildCookie,
   generateRandomHexEdge,
   isRequestHttps,
+  resolvePublicAppOrigin,
   signJwt,
 } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin).replace(/\/$/, '');
+  const appUrl = resolvePublicAppOrigin(req);
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
 
   const rate = checkRateLimit(`oauth_start:${ip}`);

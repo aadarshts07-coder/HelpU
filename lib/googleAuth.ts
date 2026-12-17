@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { ensureEnvLoaded } from './env';
+import { resolvePublicAppOrigin } from './session';
 
 export interface GoogleTokenClaims {
   sub: string;
@@ -61,15 +62,7 @@ export function getGoogleRedirectUri(req: Request): string {
   if (process.env.GOOGLE_REDIRECT_URI?.trim()) {
     return process.env.GOOGLE_REDIRECT_URI.trim();
   }
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (appUrl) {
-    return `${appUrl.replace(/\/$/, '')}/auth/google/callback`;
-  }
-  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || 'localhost:3000';
-  const proto =
-    req.headers.get('x-forwarded-proto')?.split(',')[0].trim() ||
-    (req.url.startsWith('https:') ? 'https' : 'http');
-  return `${proto}://${host}/auth/google/callback`;
+  return `${resolvePublicAppOrigin(req)}/auth/google/callback`;
 }
 
 export function buildGoogleAuthUrl(params: {
